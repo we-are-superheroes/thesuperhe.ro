@@ -139,6 +139,11 @@ interface GeocodeOptions {
   locale?: string
   limit?: number
   near?: { lat: number; lng: number }
+  /**
+   * Suggestions while the visitor is still typing. Only Photon is asked:
+   * it is built for this, and Nominatim's usage policy forbids it.
+   */
+  asYouType?: boolean
 }
 
 async function viaPhoton(q: string, opts: GeocodeOptions): Promise<GeocodeHit[]> {
@@ -188,10 +193,11 @@ export async function geocode(query: string, opts: GeocodeOptions = {}): Promise
   const cached = cache.get(key)
   if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.hits
 
-  for (const [name, provider] of [
+  const providers = [
     ['photon', viaPhoton],
     ['nominatim', viaNominatim],
-  ] as const) {
+  ] as const
+  for (const [name, provider] of opts.asYouType ? providers.slice(0, 1) : providers) {
     try {
       const hits = await provider(q, opts)
       if (cache.size >= CACHE_MAX) cache.clear()

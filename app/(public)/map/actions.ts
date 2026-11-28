@@ -24,12 +24,22 @@ async function clientIp(): Promise<string> {
   return (hdrs.get('x-forwarded-for')?.split(',')[0] ?? hdrs.get('x-real-ip') ?? 'unknown').trim()
 }
 
-/** Look up a town, postcode or address for the "where" field and the pin picker. */
+/**
+ * Look up a town, postcode or address for the "where" field and the pin picker.
+ * `asYouType` is for the suggestions shown while the visitor is still typing:
+ * they are counted apart from real searches, so a fast typist never uses up
+ * the searches themselves.
+ */
 export async function geocodeAction(
   query: string,
   near?: { lat: number; lng: number },
+  asYouType = false,
 ): Promise<ServerActionResult<GeocodeHit[]>> {
-  const limited = rateLimit(`geocode:${await clientIp()}`, 30, 60_000)
+  const ip = await clientIp()
+  const limited =
+    asYouType === true
+      ? rateLimit(`geocode-suggest:${ip}`, 90, 60_000)
+      : rateLimit(`geocode:${ip}`, 30, 60_000)
   if (!limited.ok) return { success: false, error: await tError(rateLimitError(limited)) }
   if (typeof query !== 'string') return { success: true, data: [] }
 
@@ -37,6 +47,7 @@ export async function geocodeAction(
   const hits = await geocode(query, {
     locale,
     near: near && isValidLatLng(near.lat, near.lng) ? near : undefined,
+    asYouType: asYouType === true,
   })
   // null = no geocoder answered. Say so, rather than "we could not find it".
   if (hits === null) return { success: false, error: await tError({ key: 'places.searchUnavailable' }) }
