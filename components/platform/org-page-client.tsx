@@ -30,6 +30,8 @@ import {
   updateOrgProfileAction,
   uploadOrgImageAction,
 } from '@/app/(platform)/orgs/actions'
+import { CompanyImpact } from '@/components/demo/company-impact'
+import { DEMO_COMPANY_SLUG } from '@/lib/demo-company'
 
 /* ================================================================
    Organisation page — client half. Receives everything pre-scoped
@@ -242,6 +244,8 @@ export function OrgPageClient({ data }: { data: OrgPageData }) {
           <LockedTeaser data={data} />
         ) : (
           <>
+            {/* DEMO (branch demo/rotas): impact reporting for the sample company. */}
+            {org.slug === DEMO_COMPANY_SLUG && <CompanyImpact isAdmin={isAdmin} />}
             <Dashboard data={data} isAdmin={isAdmin} />
             <MembersSection data={data} isAdmin={isAdmin} />
             {isAdmin && <InvitesSection data={data} />}

@@ -1,6 +1,7 @@
 // DEMO ONLY — data for the rota demo on the `demo/rotas` branch.
-// One organisation (a community bike workshop in Lausanne), twelve made-up
-// members and five projects. Every row has an id starting `demo-rota-`, so
+// Two organisations: a community bike workshop in Lausanne (twelve made-up
+// members, five projects) and a company, Kessler Morand SA (fourteen made-up
+// employees, four projects, defined in lib/demo-company.ts). Every row has an id starting `demo-rota-`, so
 // it is safe to run again (it clears its own rows first) and easy to remove:
 //
 //   npx tsx prisma/seed-demo-rota.ts            create / refresh
@@ -11,6 +12,13 @@
 import { config } from 'dotenv'
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
+import {
+  COMPANY_PROJECTS,
+  DEMO_COMPANY_NAME,
+  DEMO_COMPANY_SLUG,
+  EMPLOYEES,
+  OUTSIDE_LOGS,
+} from '../lib/demo-company'
 
 config({ path: '.env.local', quiet: true })
 
@@ -22,9 +30,14 @@ const VIEWER_ID = process.env.DEMO_VIEWER_ID ?? 'user_3DH6hkrHIXyUcI2oeGoqJL6pct
 
 const PREFIX = 'demo-rota-'
 const ORG_ID = `${PREFIX}org`
+const COMPANY_ID = `${PREFIX}company`
 const CITY = 'Lausanne, Switzerland'
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000)
+
+/** A point in time: a number is "days ago", a string is a fixed date. */
+type When = number | string
+const at = (v: When) => (typeof v === 'number' ? daysAgo(v) : new Date(`${v}T12:00:00Z`))
 
 type SkillPick = [name: string, proficiency: 'beginner' | 'intermediate' | 'expert']
 
@@ -52,16 +65,17 @@ const PEOPLE: Person[] = [
 ]
 
 const uid = (key: string) => (key === 'me' ? VIEWER_ID : `${PREFIX}${key}`)
+const employeeId = (key: string) => (key === 'me' ? VIEWER_ID : `${PREFIX}km-${key}`)
 
 interface StepSeed {
   title: string
   description: string
   hrs: number
-  done?: number // completed this many days ago
+  done?: When // when it was completed
   help?: boolean
   skills?: string[]
   people?: string[] // first one coordinates
-  logs?: Array<[who: string, hours: number, daysAgo: number, note?: string]>
+  logs?: Array<[who: string, hours: number, when: When, note?: string]>
 }
 
 interface ProjectSeed {
@@ -73,11 +87,11 @@ interface ProjectSeed {
   visibility?: 'public' | 'org_members'
   address?: string
   hrs: number
-  startedDaysAgo: number
+  startedDaysAgo: When
   lead: string
-  members: Array<[who: string, joinedDaysAgo: number]>
+  members: Array<[who: string, joined: When]>
   steps: StepSeed[]
-  updates?: Array<[daysAgo: number, visibility: 'public' | 'members', body: string]>
+  updates?: Array<[when: When, visibility: 'public' | 'members', body: string]>
 }
 
 const PROJECTS: ProjectSeed[] = [
@@ -96,7 +110,7 @@ const PROJECTS: ProjectSeed[] = [
     steps: [
       { title: 'Find a room and sign the lease', description: 'The city lets us use the old caretaker workshop for a small rent. Three-year lease.', hrs: 12, done: 395, people: ['me', 'lea'], logs: [['me', 9, 398], ['lea', 4, 396, 'Read the lease, set up the bank account']] },
       { title: 'Build workbenches and a wheel rack', description: 'Four work places with a stand each, and a rack on the back wall for about 60 wheels.', hrs: 20, done: 350, skills: ['Carpentry'], people: ['marc', 'tom'], logs: [['marc', 16, 356, 'Benches done, rack still needs fixing to the wall'], ['tom', 6, 352]] },
-      { title: 'Run the open sessions', description: 'Tuesday, Wednesday and Thursday evening, and Saturday morning. Three volunteers each time. The rota is in the Rota tab.', hrs: 2, help: true, skills: ['Bike mechanics'], people: ['me', 'karim', 'ines', 'tom', 'sofia', 'marc', 'lea'], logs: [['karim', 3, 5, 'Tuesday and Thursday'], ['sofia', 1.5, 4], ['ines', 1.5, 5], ['me', 1.5, 10, 'Busy evening: 11 bikes']] },
+      { title: 'Run the open sessions', description: 'Tuesday, Wednesday and Thursday evening, and Saturday morning. Three volunteers each time. The rota is in the Rota tab.', hrs: 2, help: true, skills: ['Bike mechanics'], people: ['me', 'karim', 'ines', 'tom', 'sofia', 'marc', 'lea'], logs: [['karim', 3, 5, 'Tuesday and Thursday'], ['sofia', 1.5, 4], ['ines', 1.5, 5]] },
       { title: 'Find more people for Saturdays', description: 'Saturday is the day most visitors ask for, and the day we have no regular volunteers. Hugo and Yann come when they can.', hrs: 3, help: true, skills: ['Community organising', 'Social media'], people: ['jo'] },
       { title: 'Sort the donated parts', description: 'Put brake parts, gear parts and cables into labelled boxes so people can find them without asking.', hrs: 6, skills: ['Bike mechanics'], people: ['yann', 'rose'], logs: [['yann', 2, 12, 'Brakes are done']] },
     ],
@@ -122,7 +136,7 @@ const PROJECTS: ProjectSeed[] = [
       { title: 'Ask the city for a permit', description: 'We need a permit to put a table on the square. It takes about three weeks.', hrs: 2, done: 44, people: ['ines'], logs: [['ines', 2, 46]] },
       { title: 'Collect lights', description: 'Ask the three bike shops nearby for old stock. We also bought 40 sets with money from the donation box.', hrs: 4, done: 30, people: ['karim', 'rose'], logs: [['karim', 3, 33, 'Two shops said yes'], ['rose', 2, 31]] },
       { title: 'Make a poster and a sign for the table', description: 'A3 poster for the station and the workshop door.', hrs: 3, done: 28, skills: ['Graphic design'], people: ['aline'], logs: [['aline', 3.5, 29]] },
-      { title: 'Two evenings at the station', description: 'Tuesday 10 and Thursday 12 November, 17:00 to 19:30. Four people each evening.', hrs: 5, done: 17, skills: ['Bike mechanics'], people: ['ines', 'karim', 'jo', 'me'], logs: [['ines', 5, 17], ['karim', 5, 17], ['jo', 2.5, 19, 'Tuesday only'], ['me', 2.5, 17, 'Thursday']] },
+      { title: 'Two evenings at the station', description: 'Tuesday 10 and Thursday 12 November, 17:00 to 19:30. Four people each evening.', hrs: 5, done: 17, skills: ['Bike mechanics'], people: ['ines', 'karim', 'jo', 'me'], logs: [['ines', 5, 17], ['karim', 5, 17], ['jo', 2.5, 19, 'Tuesday only']] },
     ],
     updates: [
       [15, 'public', 'Done. 87 bikes checked over two evenings and 52 lights fitted. We will do it again in February when it is still dark at six.'],
@@ -193,7 +207,7 @@ const PROJECTS: ProjectSeed[] = [
 async function remove() {
   // Projects first: the org → project FK has no cascade.
   await db.project.deleteMany({ where: { id: { startsWith: PREFIX } } })
-  await db.organisation.deleteMany({ where: { id: ORG_ID } })
+  await db.organisation.deleteMany({ where: { id: { in: [ORG_ID, COMPANY_ID] } } })
   await db.user.deleteMany({ where: { id: { startsWith: PREFIX } } })
 }
 
@@ -254,12 +268,25 @@ async function create() {
     ],
   })
 
-  for (const p of PROJECTS) {
+  await createProjects(ORG_ID, PROJECTS, uid, skillId, typeId)
+  await createCompany(skillId, typeId)
+}
+
+type IdMap = Map<string, string>
+
+async function createProjects(
+  orgId: string,
+  projects: ProjectSeed[],
+  uid: (key: string) => string,
+  skillId: IdMap,
+  typeId: IdMap,
+) {
+  for (const p of projects) {
     const projectId = `${PREFIX}${p.key}`
     await db.project.create({
       data: {
         id: projectId,
-        orgId: ORG_ID,
+        orgId,
         projectTypeId: typeId.get(p.type) ?? null,
         title: p.title,
         description: p.description,
@@ -271,20 +298,20 @@ async function create() {
         country: 'CH',
         remoteOk: false,
         timeCommitmentHrs: p.hrs,
-        createdAt: daysAgo(p.startedDaysAgo),
+        createdAt: at(p.startedDaysAgo),
       },
     })
 
     // Project-level memberships: the lead, then everyone else.
     await db.contribution.createMany({
       data: [
-        { userId: uid(p.lead), projectId, role: 'lead', status: 'active', joinedAt: daysAgo(p.startedDaysAgo) },
+        { userId: uid(p.lead), projectId, role: 'lead', status: 'active', joinedAt: at(p.startedDaysAgo) },
         ...p.members.map(([who, joined]) => ({
           userId: uid(who),
           projectId,
           role: 'contributor' as const,
           status: 'active' as const,
-          joinedAt: daysAgo(joined),
+          joinedAt: at(joined),
         })),
       ],
     })
@@ -302,9 +329,9 @@ async function create() {
           estimatedHrs: s.hrs,
           status: s.done != null ? 'completed' : people.length > 0 ? 'in_progress' : 'open',
           helpWanted: s.done == null && !!s.help,
-          completedAt: s.done != null ? daysAgo(s.done) : null,
+          completedAt: s.done != null ? at(s.done) : null,
           coordinatorId: people[0] ? uid(people[0]) : null,
-          createdAt: daysAgo(p.startedDaysAgo),
+          createdAt: at(p.startedDaysAgo),
           skills: {
             create: (s.skills ?? [])
               .filter((name) => skillId.has(name))
@@ -324,19 +351,19 @@ async function create() {
             role: 'contributor',
             status: 'active',
             hoursContributed: hours,
-            joinedAt: daysAgo(Math.max(1, p.startedDaysAgo - 2 - i * 3)),
+            joinedAt: at(p.startedDaysAgo),
           },
         })
       }
       if (logs.length > 0) {
         await db.timeLog.createMany({
-          data: logs.map(([who, hours, ago, note]) => ({
+          data: logs.map(([who, hours, when, note]) => ({
             userId: uid(who),
             projectStepId: stepId,
             hours,
             note: note ?? null,
-            loggedOn: daysAgo(ago),
-            createdAt: daysAgo(ago),
+            loggedOn: at(when),
+            createdAt: at(when),
           })),
         })
       }
@@ -344,15 +371,113 @@ async function create() {
 
     if (p.updates?.length) {
       await db.projectUpdate.createMany({
-        data: p.updates.map(([ago, visibility, body]) => ({
+        data: p.updates.map(([when, visibility, body]) => ({
           projectId,
           authorId: uid(p.lead),
           body,
           visibility,
-          createdAt: daysAgo(ago),
+          createdAt: at(when),
         })),
       })
     }
+  }
+}
+
+/** The company: employees, its own projects, and the hours some employees
+ *  gave to the bike workshop's public projects. */
+async function createCompany(skillId: IdMap, typeId: IdMap) {
+  await db.organisation.create({
+    data: {
+      id: COMPANY_ID,
+      name: DEMO_COMPANY_NAME,
+      slug: DEMO_COMPANY_SLUG,
+      type: 'company',
+      status: 'active',
+      listed: true,
+      description:
+        'Consulting engineers for structures, water and energy. 15 people in Lausanne and Bern. Each of us can use two paid days a year for volunteering, and since February 2026 we plan and count those days here.',
+      createdAt: at('2026-02-02'),
+    },
+  })
+
+  const staff = EMPLOYEES.filter((e) => e.key !== 'me')
+  for (const e of staff) {
+    await db.user.create({
+      data: {
+        id: employeeId(e.key),
+        email: `km-${e.key}@demo-rota.example.org`,
+        name: e.name,
+        bio: e.bio,
+        location: e.office === 'Bern' ? 'Bern, Switzerland' : CITY,
+        emailNotifications: false,
+        createdAt: at(e.joined),
+      },
+    })
+  }
+
+  await db.userOrganisation.createMany({
+    data: EMPLOYEES.map((e) => ({
+      userId: employeeId(e.key),
+      orgId: COMPANY_ID,
+      role: e.key === 'me' ? ('owner' as const) : (e.role ?? ('member' as const)),
+      shareContributions: e.shares !== false,
+      joinedAt: at(e.joined),
+    })),
+  })
+
+  await createProjects(
+    COMPANY_ID,
+    COMPANY_PROJECTS.map((p) => ({
+      ...p,
+      startedDaysAgo: p.started,
+      members: p.members.map((m): [string, When] => [m, p.started]),
+    })),
+    employeeId,
+    skillId,
+    typeId,
+  )
+
+  // Employees helping on the bike workshop's projects in their own time.
+  for (const l of OUTSIDE_LOGS) {
+    const userId = employeeId(l.who)
+    const projectId = `${PREFIX}${l.project}`
+    const projectStepId = `${projectId}-s${l.step}`
+    const when = at(l.date)
+
+    const member = await db.contribution.findFirst({
+      where: { userId, projectId, projectStepId: null },
+      select: { id: true },
+    })
+    if (!member) {
+      await db.contribution.create({
+        data: { userId, projectId, role: 'contributor', status: 'active', joinedAt: when },
+      })
+    }
+    const onStep = await db.contribution.findFirst({
+      where: { userId, projectStepId },
+      select: { id: true },
+    })
+    if (onStep) {
+      await db.contribution.update({
+        where: { id: onStep.id },
+        data: { hoursContributed: { increment: l.hours } },
+      })
+    } else {
+      await db.contribution.create({
+        data: {
+          userId,
+          projectId,
+          projectStepId,
+          role: 'contributor',
+          status: 'active',
+          hoursContributed: l.hours,
+          joinedAt: when,
+        },
+      })
+    }
+    await db.timeLog.create({
+      data: { userId, projectStepId, hours: l.hours, note: l.note ?? null, loggedOn: when, createdAt: when },
+    })
   }
 }
 
@@ -368,8 +493,9 @@ async function main() {
   }
   await create()
   console.log(
-    `Seeded 1 organisation, ${PEOPLE.length} people and ${PROJECTS.length} projects.\n` +
-      `  /orgs/atelier-velo-du-vallon\n  /projects/${PREFIX}workshop`,
+    `Seeded 2 organisations, ${PEOPLE.length + EMPLOYEES.length - 1} people and ` +
+      `${PROJECTS.length + COMPANY_PROJECTS.length} projects.\n` +
+      `  /orgs/atelier-velo-du-vallon\n  /orgs/${DEMO_COMPANY_SLUG}\n  /projects/${PREFIX}workshop`,
   )
 }
 
