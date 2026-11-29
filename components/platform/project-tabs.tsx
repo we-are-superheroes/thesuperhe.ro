@@ -11,9 +11,16 @@ import {
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
-export type ProjectTab = 'overview' | 'updates'
+// 'rota' exists only on the demo/rotas branch (hardcoded demo tab).
+export type ProjectTab = 'overview' | 'rota' | 'updates'
 
-const TABS: ProjectTab[] = ['overview', 'updates']
+const TABS: ProjectTab[] = ['overview', 'rota', 'updates']
+const HASH_TABS: ProjectTab[] = ['rota', 'updates']
+
+function tabFromHash(): ProjectTab | null {
+  const hash = window.location.hash.slice(1)
+  return HASH_TABS.find((t) => t === hash) ?? null
+}
 
 function isProjectTab(value: unknown): value is ProjectTab {
   return typeof value === 'string' && (TABS as string[]).includes(value)
@@ -65,7 +72,7 @@ export function ProjectTabsProvider({
         /* private browsing — fine */
       }
       // Keep #updates shareable without triggering native anchor jumps.
-      const hash = next === 'updates' ? '#updates' : ''
+      const hash = next === 'overview' ? '' : `#${next}`
       history.replaceState(null, '', `${location.pathname}${location.search}${hash}`)
       // If the reader is deep in a long tab, bring them back to the bar.
       if (scroll && barRef.current && barRef.current.getBoundingClientRect().top < 0) {
@@ -82,8 +89,9 @@ export function ProjectTabsProvider({
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       let initial: ProjectTab | null = null
-      if (window.location.hash === '#updates') {
-        initial = 'updates'
+      const fromHash = tabFromHash()
+      if (fromHash) {
+        initial = fromHash
       } else {
         try {
           const stored = localStorage.getItem(storageKey)
@@ -96,7 +104,8 @@ export function ProjectTabsProvider({
     })
 
     const onHashChange = () => {
-      if (window.location.hash === '#updates') setTabState('updates')
+      const fromHash = tabFromHash()
+      if (fromHash) setTabState(fromHash)
     }
     window.addEventListener('hashchange', onHashChange)
     return () => {
@@ -120,15 +129,19 @@ export function ProjectTabsProvider({
 export function ProjectTabBar({
   updatesCount,
   topOffsetClass,
+  showRota = false,
 }: {
   updatesCount: number
   topOffsetClass: string
+  showRota?: boolean
 }) {
   const t = useTranslations('project')
   const { tab, setTab, barRef } = useProjectTabs()
 
   const items: Array<{ key: ProjectTab; label: string; count?: number }> = [
     { key: 'overview', label: t('tabs.overview') },
+    // Demo tab: label is hardcoded on purpose (no translation catalogue entry).
+    ...(showRota ? [{ key: 'rota' as const, label: 'Rota' }] : []),
     { key: 'updates', label: t('tabs.updates'), count: updatesCount },
   ]
 
@@ -195,4 +208,17 @@ export function ProjectTabPanel({
       {children}
     </div>
   )
+}
+
+/** Hides its children while `tab` is active — lets one tab (the demo Rota)
+ *  take the full page width instead of sitting beside the right rail. */
+export function ProjectTabHide({
+  tab,
+  children,
+}: {
+  tab: ProjectTab
+  children: React.ReactNode
+}) {
+  const { tab: active } = useProjectTabs()
+  return <div hidden={active === tab}>{children}</div>
 }

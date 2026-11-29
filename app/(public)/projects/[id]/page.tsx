@@ -17,7 +17,10 @@ import {
   ProjectTabsProvider,
   ProjectTabBar,
   ProjectTabPanel,
+  ProjectTabHide,
 } from '@/components/platform/project-tabs'
+import { RotaDemo } from '@/components/demo/rota-demo'
+import { DEMO_ROTA_PROJECT_ID } from '@/lib/demo-rota'
 import {
   ProjectUpdatesPanel,
   LatestUpdateTeaser,
@@ -617,9 +620,18 @@ export default async function ProjectViewPage({ params }: ProjectViewParams) {
         <ProjectTabBar
           updatesCount={updates.length}
           topOffsetClass={userId ? 'top-0' : 'top-14 sm:top-16'}
+          showRota={id === DEMO_ROTA_PROJECT_ID}
         />
 
+        {/* DEMO (branch demo/rotas): hardcoded Rota tab, full width. */}
+        {id === DEMO_ROTA_PROJECT_ID && (
+          <ProjectTabPanel tab="rota">
+            <RotaDemo />
+          </ProjectTabPanel>
+        )}
+
         {/* Body */}
+        <ProjectTabHide tab="rota">
         <div className="mx-auto grid w-full max-w-[1240px] grid-cols-1 items-start gap-8 p-4 sm:p-6 lg:grid-cols-[1fr_340px] lg:gap-10 lg:p-10">
           {/* Left column */}
           <div>
@@ -838,6 +850,7 @@ export default async function ProjectViewPage({ params }: ProjectViewParams) {
             </div>
           </aside>
         </div>
+        </ProjectTabHide>
       </div>
     </ProjectTabsProvider>
   )
