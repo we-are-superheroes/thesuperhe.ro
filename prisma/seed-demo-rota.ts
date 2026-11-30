@@ -230,6 +230,9 @@ async function create() {
       type: 'nonprofit',
       status: 'active',
       listed: true,
+      // Pictures are files in public/demo/ (free photos from Pixabay).
+      logoUrl: '/demo/org-logo.jpg',
+      bannerUrl: '/demo/org-banner.jpg',
       description:
         'A volunteer bike workshop in the Vallon, Lausanne. Come and repair your own bike with our tools. We also repair donated bikes and pass them on. Open since October 2025, about 40 visitors a week.',
       createdAt: daysAgo(412),
@@ -287,6 +290,7 @@ async function createProjects(
       data: {
         id: projectId,
         orgId,
+        coverImageUrl: `/demo/${p.key}.jpg`,
         projectTypeId: typeId.get(p.type) ?? null,
         title: p.title,
         description: p.description,
@@ -394,6 +398,8 @@ async function createCompany(skillId: IdMap, typeId: IdMap) {
       type: 'company',
       status: 'active',
       listed: true,
+      logoUrl: '/demo/company-logo.jpg',
+      bannerUrl: '/demo/company-banner.jpg',
       description:
         'Consulting engineers for structures, water and energy. 15 people in Lausanne and Bern. Each of us can use two paid days a year for volunteering, and since February 2026 we plan and count those days here.',
       createdAt: at('2026-02-02'),
