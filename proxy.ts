@@ -36,6 +36,8 @@ const isPublicRoute = createRouteMatcher([
   // an account (isProtectedMapSubroute below).
   '/map',
   '/map/(.*)',
+  // The town suggestions under the map's "where" field.
+  '/api/geocode',
 ])
 
 const isProtectedOrgSubroute = createRouteMatcher(['/orgs/request'])

@@ -23,6 +23,7 @@ import {
   loadPlacesNearAction,
 } from '@/app/(public)/map/actions'
 import type { GeocodeHit } from '@/lib/geocode'
+import { fetchSuggestions, rememberedSuggestions, suggestUrl } from '@/lib/geocode-suggest'
 import type { PlaceDetailView, PlaceResult } from '@/lib/places'
 import { openState } from '@/lib/opening-hours'
 import {
@@ -71,8 +72,8 @@ import { CARD_SHELL, CardFooter, CardHeader, FactList, FactRow } from '@/compone
    MapExplorer — the public /map page: search, filters, result list
    and map, kept in step with each other.
 
-   The filter bar has two rows on wide screens: finding a place (search,
-   town, distance), then three buttons that open small menus. On a phone
+   The filter bar has two rows on wide screens: finding a place (town,
+   distance, search), then three buttons that open small menus. On a phone
    the town, the distance and every filter live in one sheet that slides
    up from the bottom, so the map and the results get the screen.
 
@@ -172,6 +173,19 @@ export function MapExplorer({
   const [hits, setHits] = useState<GeocodeHit[] | null>(null)
   const [whereError, setWhereError] = useState<string | null>(null)
   const [searching, startSearch] = useTransition()
+  // Suggestions while typing: a short wait after the last keystroke, then a
+  // request that is cancelled as soon as the text changes again. The counter
+  // makes sure an answer that arrives late never replaces a newer one.
+  const suggestTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const suggestRequest = useRef<AbortController | null>(null)
+  const lookupSeq = useRef(0)
+  useEffect(
+    () => () => {
+      clearTimeout(suggestTimer.current)
+      suggestRequest.current?.abort()
+    },
+    [],
+  )
 
   // Results around the visitor's own position replace the URL-driven ones
   // until another town is chosen. Never written to the URL.
@@ -407,7 +421,44 @@ export function MapExplorer({
     syncUrl({ q: '', categories: [], operators: [], source: 'all', radius: widest })
   }
 
+  /** Forget any suggestion lookup still waiting or under way. */
+  const cancelSuggestions = () => {
+    clearTimeout(suggestTimer.current)
+    suggestRequest.current?.abort()
+    suggestRequest.current = null
+    return ++lookupSeq.current
+  }
+
+  const changeWhere = (value: string) => {
+    setWhereText(value)
+    setWhereError(null)
+    const seq = cancelSuggestions()
+    // A position from the visitor's device never goes into a URL, so only a
+    // town they chose tips the order of the matches.
+    const url = suggestUrl(value, locale, local ? null : urlCentre)
+    if (!url) {
+      setHits(null)
+      return
+    }
+    const show = (found: GeocodeHit[] | null) => setHits(found && found.length > 0 ? found : null)
+    // Seen before on this page (a deleted letter, the same town again): at once.
+    const known = rememberedSuggestions(url)
+    if (known) {
+      show(known)
+      return
+    }
+    suggestTimer.current = setTimeout(async () => {
+      const request = new AbortController()
+      suggestRequest.current = request
+      const found = await fetchSuggestions(url, request.signal)
+      if (seq !== lookupSeq.current) return
+      // Quiet when it fails: the search button still does the full lookup.
+      show(found)
+    }, 150)
+  }
+
   const goToHit = (hit: GeocodeHit) => {
+    cancelSuggestions()
     setHits(null)
     setWhereError(null)
     setWhereText(hit.name)
@@ -432,10 +483,11 @@ export function MapExplorer({
     event.preventDefault()
     const text = whereText.trim()
     if (text.length < 2) return
-    setHits(null)
+    const seq = cancelSuggestions()
     setWhereError(null)
     startSearch(async () => {
       const result = await geocodeAction(text, centre ?? undefined)
+      if (seq !== lookupSeq.current) return
       if (!result.success) setWhereError(result.error)
       else if (result.data.length === 0) setWhereError(t('page.whereNoMatch'))
       else if (result.data.length === 1) goToHit(result.data[0])
@@ -449,6 +501,7 @@ export function MapExplorer({
       return
     }
     setLocating(true)
+    cancelSuggestions()
     setWhereError(null)
     setHits(null)
     navigator.geolocation.getCurrentPosition(
@@ -543,10 +596,8 @@ export function MapExplorer({
     </>
   )
 
-  // Town lookup: several matches, or none.
-  const whereFeedback = (hits || whereError) && (
-    <WhereFeedback hits={hits} error={whereError} onChoose={goToHit} />
-  )
+  // Town lookup: no match, or no answer. (The matches drop down under the field.)
+  const whereFeedback = whereError && <WhereFeedback error={whereError} />
 
   return (
     <div
@@ -565,32 +616,19 @@ export function MapExplorer({
       {/* ── Toolbar ─────────────────────────────────────────────────── */}
       <section
         aria-label={t('page.searchLabel')}
-        className="shrink-0 border-b border-border-subtle bg-bg-base px-4 py-3 sm:px-6 md:py-4"
+        className="flex shrink-0 flex-col border-b border-border-subtle bg-bg-base px-4 py-3 sm:px-6 md:py-4"
       >
         {/* Row one: finding a place */}
         <div className="flex items-center gap-3">
-          <div className={cn(FIELD, 'min-w-0 flex-1')}>
-            <Search className="size-4 shrink-0 text-fg-tertiary" aria-hidden />
-            <label htmlFor="map-q" className="sr-only">
-              {t('page.searchLabel')}
-            </label>
-            <input
-              id="map-q"
-              type="search"
-              value={q}
-              onChange={(e) => changeQuery(e.target.value)}
-              placeholder={t('page.searchPlaceholder')}
-              autoComplete="off"
-              className={cn(FIELD_INPUT, 'flex-1')}
-            />
-          </div>
           <WhereField
             id="map-where"
             className="min-w-0 flex-[0_1_300px] max-md:hidden"
             value={whereText}
-            onChange={setWhereText}
+            onChange={changeWhere}
             onSubmit={searchWhere}
             searching={searching}
+            hits={hits}
+            onChoose={goToHit}
           >
             <span className="h-5 w-px shrink-0 bg-border-default" aria-hidden />
             <label htmlFor="map-radius" className="sr-only">
@@ -609,6 +647,21 @@ export function MapExplorer({
               ))}
             </select>
           </WhereField>
+          <div className={cn(FIELD, 'min-w-0 flex-1')}>
+            <Search className="size-4 shrink-0 text-fg-tertiary" aria-hidden />
+            <label htmlFor="map-q" className="sr-only">
+              {t('page.searchLabel')}
+            </label>
+            <input
+              id="map-q"
+              type="search"
+              value={q}
+              onChange={(e) => changeQuery(e.target.value)}
+              placeholder={t('page.searchPlaceholder')}
+              autoComplete="off"
+              className={cn(FIELD_INPUT, 'flex-1')}
+            />
+          </div>
           <Link href="/map/suggest" className={cn(BTN, BTN_SECONDARY, 'h-[42px] max-md:hidden')}>
             <Plus className="size-4" strokeWidth={2.5} aria-hidden />
             {suggestLabel}
@@ -670,8 +723,9 @@ export function MapExplorer({
           )}
         </div>
 
-        {/* Rows two and three on phones: the area, one Filters button, the tags */}
-        <div className="mt-2 grid grid-cols-[1fr_auto] gap-2 md:hidden">
+        {/* On phones the area and the one Filters button come first, above
+            the search box; the tags come last. */}
+        <div className="order-first mb-2 grid grid-cols-[1fr_auto] gap-2 md:hidden">
           <button
             type="button"
             onClick={() => setSheet('area')}
@@ -733,7 +787,16 @@ export function MapExplorer({
             {/* "relative" keeps the hidden labels inside this scrolling part. */}
             <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pb-4">
               <h3 className={SHEET_HEADING}>{t('page.filters.area')}</h3>
-              <WhereField id="map-where-sheet" className="mb-3" value={whereText} onChange={setWhereText} onSubmit={searchWhere} searching={searching} />
+              <WhereField
+                id="map-where-sheet"
+                className="mb-3"
+                value={whereText}
+                onChange={changeWhere}
+                onSubmit={searchWhere}
+                searching={searching}
+                hits={hits}
+                onChoose={goToHit}
+              />
               {whereFeedback && <div className="mb-3">{whereFeedback}</div>}
               <RadiusOptions name="map-sheet-radius" value={radius} onChange={changeRadius} />
               <h3 data-sheet-filters className={SHEET_HEADING}>

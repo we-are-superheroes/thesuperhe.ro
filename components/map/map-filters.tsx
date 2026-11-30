@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { ChevronDown, Loader2, MapPin, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -196,8 +196,10 @@ function OptionPill({
 const LEGEND = 'mb-2 text-xs font-semibold uppercase tracking-widest text-fg-tertiary'
 
 /**
- * The town or postcode field with its search button. `children` come after
- * the button, inside the field (the distance select on wide screens).
+ * The town or postcode field with its search button. While the visitor
+ * types, the matching places drop down under the field (`hits`); one is
+ * chosen with a click, or with the arrow keys and Enter. `children` come
+ * after the button, inside the field (the distance select on wide screens).
  */
 export function WhereField({
   id,
@@ -206,6 +208,8 @@ export function WhereField({
   onChange,
   onSubmit,
   searching,
+  hits,
+  onChoose,
   children,
 }: {
   id: string
@@ -214,11 +218,56 @@ export function WhereField({
   onChange: (value: string) => void
   onSubmit: (event: React.FormEvent) => void
   searching: boolean
+  /** The places that match what is typed, or null when there is nothing to show. */
+  hits: GeocodeHit[] | null
+  onChoose: (hit: GeocodeHit) => void
   children?: React.ReactNode
 }) {
   const t = useTranslations('map')
+  const listId = useId()
+  // Escape or leaving the field puts the list away until the next keystroke.
+  const [dismissed, setDismissed] = useState(false)
+  const [active, setActive] = useState(-1)
+  const open = !dismissed && !!hits && hits.length > 0
+  const activeIndex = open && active < hits.length ? active : -1
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!hits || hits.length === 0 || event.nativeEvent.isComposing) return
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!open) {
+        setDismissed(false)
+        setActive(event.key === 'ArrowDown' ? 0 : hits.length - 1)
+        return
+      }
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      // One step past either end is the text box itself again.
+      const next = activeIndex + step
+      setActive(next >= hits.length ? -1 : next < -1 ? hits.length - 1 : next)
+    } else if (event.key === 'Enter' && activeIndex >= 0) {
+      // Without a highlighted match, Enter searches for the text as typed.
+      event.preventDefault()
+      onChoose(hits[activeIndex])
+    } else if (event.key === 'Escape' && open) {
+      // Only the list closes, not the sheet or the details panel behind it.
+      event.preventDefault()
+      event.stopPropagation()
+      setDismissed(true)
+    }
+  }
+
   return (
-    <form onSubmit={onSubmit} className={cn(FIELD, className)}>
+    <form
+      onSubmit={(event) => {
+        setDismissed(false)
+        setActive(-1)
+        onSubmit(event)
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setDismissed(true)
+      }}
+      className={cn(FIELD, 'relative', className)}
+    >
       <MapPin className="size-4 shrink-0 text-fg-tertiary" aria-hidden />
       <label htmlFor={id} className="sr-only">
         {t('page.whereLabel')}
@@ -226,8 +275,19 @@ export function WhereField({
       <input
         id={id}
         type="text"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          setDismissed(false)
+          setActive(-1)
+          onChange(e.target.value)
+        }}
+        onFocus={() => setDismissed(false)}
+        onKeyDown={onKeyDown}
         placeholder={t('page.wherePlaceholder')}
         autoComplete="off"
         enterKeyHint="search"
@@ -243,44 +303,46 @@ export function WhereField({
         {searching ? <Loader2 className="size-4 animate-spin" /> : <Search className="size-4" />}
       </button>
       {children}
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label={t('page.whereChoose')}
+        hidden={!open}
+        className="absolute left-0 top-[calc(100%+6px)] z-20 max-h-[min(320px,50dvh)] w-full min-w-[min(280px,80vw)] overflow-y-auto rounded-xl border border-border-strong bg-bg-surface p-1 shadow-lg"
+      >
+        {open &&
+          hits.map((hit, index) => (
+            <li
+              key={`${hit.lat},${hit.lng}`}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === activeIndex}
+              // Keep the focus in the text box, so the click is not lost to a blur.
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActive(index)}
+              onClick={() => onChoose(hit)}
+              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm aria-selected:bg-hover-overlay-strong"
+            >
+              <MapPin className="size-4 shrink-0 text-fg-tertiary" aria-hidden />
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-fg-primary">{hit.name}</span>
+                {hit.context && (
+                  <span className="block truncate text-[13px] text-fg-secondary">{hit.context}</span>
+                )}
+              </span>
+            </li>
+          ))}
+      </ul>
     </form>
   )
 }
 
-const CHIP =
-  'inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border-default bg-bg-surface px-3 py-1.5 text-sm text-fg-secondary transition-colors duration-fast hover:border-border-strong hover:text-fg-primary aria-pressed:border-brand-accent aria-pressed:bg-brand-accent aria-pressed:font-medium aria-pressed:text-fg-on-accent'
-
-/** What the town lookup found: several matches to choose from, or a problem. */
-export function WhereFeedback({
-  hits,
-  error,
-  onChoose,
-}: {
-  hits: GeocodeHit[] | null
-  error: string | null
-  onChoose: (hit: GeocodeHit) => void
-}) {
-  const t = useTranslations('map')
+/** What went wrong with the town lookup or with "use my location". */
+export function WhereFeedback({ error }: { error: string }) {
   return (
-    <div className="text-sm" role="status">
-      {error && <p className="text-red-300">{error}</p>}
-      {hits && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-fg-secondary">{t('page.whereChoose')}</span>
-          {hits.map((hit) => (
-            <button
-              key={`${hit.lat},${hit.lng}`}
-              type="button"
-              onClick={() => onChoose(hit)}
-              className={CHIP}
-            >
-              <span className="font-medium text-fg-primary">{hit.name}</span>
-              {hit.context && <span>{hit.context}</span>}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <p className="text-sm text-red-300" role="status">
+      {error}
+    </p>
   )
 }
 

@@ -24,7 +24,10 @@ async function clientIp(): Promise<string> {
   return (hdrs.get('x-forwarded-for')?.split(',')[0] ?? hdrs.get('x-real-ip') ?? 'unknown').trim()
 }
 
-/** Look up a town, postcode or address for the "where" field and the pin picker. */
+/**
+ * Look up a town, postcode or address for the "where" field and the pin picker.
+ * (The suggestions shown while typing come from GET /api/geocode instead.)
+ */
 export async function geocodeAction(
   query: string,
   near?: { lat: number; lng: number },
