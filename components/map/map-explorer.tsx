@@ -23,6 +23,7 @@ import {
   loadPlacesNearAction,
 } from '@/app/(public)/map/actions'
 import type { GeocodeHit } from '@/lib/geocode'
+import { fetchSuggestions, rememberedSuggestions, suggestUrl } from '@/lib/geocode-suggest'
 import type { PlaceDetailView, PlaceResult } from '@/lib/places'
 import { openState } from '@/lib/opening-hours'
 import {
@@ -172,11 +173,19 @@ export function MapExplorer({
   const [hits, setHits] = useState<GeocodeHit[] | null>(null)
   const [whereError, setWhereError] = useState<string | null>(null)
   const [searching, startSearch] = useTransition()
-  // Suggestions while typing: a short wait after the last keystroke, and a
-  // counter so an answer that arrives late never replaces a newer one.
+  // Suggestions while typing: a short wait after the last keystroke, then a
+  // request that is cancelled as soon as the text changes again. The counter
+  // makes sure an answer that arrives late never replaces a newer one.
   const suggestTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const suggestRequest = useRef<AbortController | null>(null)
   const lookupSeq = useRef(0)
-  useEffect(() => () => clearTimeout(suggestTimer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(suggestTimer.current)
+      suggestRequest.current?.abort()
+    },
+    [],
+  )
 
   // Results around the visitor's own position replace the URL-driven ones
   // until another town is chosen. Never written to the URL.
@@ -415,6 +424,8 @@ export function MapExplorer({
   /** Forget any suggestion lookup still waiting or under way. */
   const cancelSuggestions = () => {
     clearTimeout(suggestTimer.current)
+    suggestRequest.current?.abort()
+    suggestRequest.current = null
     return ++lookupSeq.current
   }
 
@@ -422,17 +433,28 @@ export function MapExplorer({
     setWhereText(value)
     setWhereError(null)
     const seq = cancelSuggestions()
-    const text = value.trim()
-    if (text.length < 2) {
+    // A position from the visitor's device never goes into a URL, so only a
+    // town they chose tips the order of the matches.
+    const url = suggestUrl(value, locale, local ? null : urlCentre)
+    if (!url) {
       setHits(null)
       return
     }
+    const show = (found: GeocodeHit[] | null) => setHits(found && found.length > 0 ? found : null)
+    // Seen before on this page (a deleted letter, the same town again): at once.
+    const known = rememberedSuggestions(url)
+    if (known) {
+      show(known)
+      return
+    }
     suggestTimer.current = setTimeout(async () => {
-      const result = await geocodeAction(text, centre ?? undefined, true).catch(() => null)
+      const request = new AbortController()
+      suggestRequest.current = request
+      const found = await fetchSuggestions(url, request.signal)
       if (seq !== lookupSeq.current) return
       // Quiet when it fails: the search button still does the full lookup.
-      setHits(result?.success && result.data.length > 0 ? result.data : null)
-    }, 250)
+      show(found)
+    }, 150)
   }
 
   const goToHit = (hit: GeocodeHit) => {
