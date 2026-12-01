@@ -44,12 +44,47 @@
     "closeMenuAriaLabel": "Chiudi il menu"
   },
   "publicNav": {
+    "mainAriaLabel": "Principale",
     "browseProjects": "Esplora i progetti",
     "browseBlueprints": "Esplora i modelli",
     "map": "Mappa",
-    "howItWorks": "Come funziona",
     "signIn": "Accedi",
-    "getStarted": "Inizia"
+    "getStarted": "Inizia",
+    "dashboard": "Bacheca",
+    "signOut": "Esci",
+    "openMenu": "Apri il menu",
+    "closeMenu": "Chiudi il menu",
+    "newTab": "(si apre in una nuova scheda)",
+    "whoFor": {
+      "label": "Per chi è",
+      "individuals": {
+        "title": "Per le persone",
+        "short": "Persone",
+        "desc": "Dai un'ora o un'intera stagione, usando le competenze che preferisci."
+      },
+      "associations": {
+        "title": "Per le associazioni",
+        "short": "Associazioni",
+        "desc": "Trova volontari e coordina tutti in un unico posto."
+      },
+      "enterprises": {
+        "title": "Per le aziende",
+        "short": "Aziende",
+        "desc": "Progetti locali reali a cui i tuoi team possono partecipare."
+      }
+    },
+    "learn": {
+      "label": "Scopri",
+      "howItWorks": {
+        "title": "Come funziona",
+        "desc": "Competenze, progetti e passaggi, in tre minuti."
+      },
+      "discord": {
+        "title": "Community su Discord",
+        "short": "Discord",
+        "desc": "Conosci le persone che creano progetti e vi partecipano."
+      }
+    }
   },
   "themePicker": {
     "themes": {

@@ -44,12 +44,47 @@
     "closeMenuAriaLabel": "Close menu"
   },
   "publicNav": {
+    "mainAriaLabel": "Main",
     "browseProjects": "Browse projects",
     "browseBlueprints": "Browse blueprints",
     "map": "Map",
-    "howItWorks": "How it works",
     "signIn": "Sign in",
-    "getStarted": "Get started"
+    "getStarted": "Get started",
+    "dashboard": "Dashboard",
+    "signOut": "Sign out",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "newTab": "(opens in a new tab)",
+    "whoFor": {
+      "label": "Who it's for",
+      "individuals": {
+        "title": "For individuals",
+        "short": "Individuals",
+        "desc": "Give an hour or a season, with the skills you want to use."
+      },
+      "associations": {
+        "title": "For associations",
+        "short": "Associations",
+        "desc": "Find volunteers and keep everyone coordinated in one place."
+      },
+      "enterprises": {
+        "title": "For enterprises",
+        "short": "Enterprises",
+        "desc": "Real local projects your teams can join."
+      }
+    },
+    "learn": {
+      "label": "Learn",
+      "howItWorks": {
+        "title": "How it works",
+        "desc": "Skills, projects and steps, in three minutes."
+      },
+      "discord": {
+        "title": "Community on Discord",
+        "short": "Discord",
+        "desc": "Meet the people building and joining projects."
+      }
+    }
   },
   "themePicker": {
     "themes": {
