@@ -10,12 +10,13 @@ import {
   type RefObject,
 } from 'react'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { geocodeAction } from '@/app/(public)/map/actions'
 import { loadHeroPlacesAction } from '@/app/(marketing)/hero-map-actions'
 import type { GeocodeHit } from '@/lib/geocode'
+import { fetchSuggestions, rememberedSuggestions, suggestUrl } from '@/lib/geocode-suggest'
 import type { HeroMapStart, HeroPlace } from '@/lib/hero-map'
 import {
   DEFAULT_RADIUS_KM,
@@ -130,6 +131,7 @@ function HeroMapLayer({
 }) {
   const t = useTranslations('map')
   const th = useTranslations('marketing.heroMap')
+  const locale = useLocale()
   const mapLabels = useMapLabels()
 
   const [area, setArea] = useState<Area>(start)
@@ -143,11 +145,19 @@ function HeroMapLayer({
   const [hits, setHits] = useState<GeocodeHit[] | null>(null)
   const [whereError, setWhereError] = useState<string | null>(null)
   const [searching, startSearch] = useTransition()
-  // Suggestions while typing: a short wait after the last keystroke, and a
-  // counter so an answer that arrives late never replaces a newer one.
+  // Suggestions while typing, as on /map: a short wait after the last
+  // keystroke, then a request that is cancelled as soon as the text changes
+  // again. The counter makes sure a late answer never replaces a newer one.
   const suggestTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const suggestRequest = useRef<AbortController | null>(null)
   const lookupSeq = useRef(0)
-  useEffect(() => () => clearTimeout(suggestTimer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(suggestTimer.current)
+      suggestRequest.current?.abort()
+    },
+    [],
+  )
 
   /* ── The part of the map the text box covers ──────────────────────── */
   const [inset, setInset] = useState<MapInset | undefined>(undefined)
@@ -200,6 +210,8 @@ function HeroMapLayer({
   /** Forget any suggestion lookup still waiting or under way. */
   const cancelSuggestions = () => {
     clearTimeout(suggestTimer.current)
+    suggestRequest.current?.abort()
+    suggestRequest.current = null
     return ++lookupSeq.current
   }
 
@@ -207,17 +219,27 @@ function HeroMapLayer({
     setWhereText(value)
     setWhereError(null)
     const seq = cancelSuggestions()
-    const text = value.trim()
-    if (text.length < 2) {
+    // The centre only tips the order of the matches (rounded to whole degrees).
+    const url = suggestUrl(value, locale, area.centre)
+    if (!url) {
       setHits(null)
       return
     }
+    const show = (found: GeocodeHit[] | null) => setHits(found && found.length > 0 ? found : null)
+    // Seen before on this page: at once.
+    const known = rememberedSuggestions(url)
+    if (known) {
+      show(known)
+      return
+    }
     suggestTimer.current = setTimeout(async () => {
-      const result = await geocodeAction(text, area.centre, true).catch(() => null)
+      const request = new AbortController()
+      suggestRequest.current = request
+      const found = await fetchSuggestions(url, request.signal)
       if (seq !== lookupSeq.current) return
       // Quiet when it fails: the search button still does the full lookup.
-      setHits(result?.success && result.data.length > 0 ? result.data : null)
-    }, 250)
+      show(found)
+    }, 150)
   }
 
   /** Show the town the visitor chose, whatever is (or is not) there. */
