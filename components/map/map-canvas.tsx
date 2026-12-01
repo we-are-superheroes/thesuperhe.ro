@@ -101,6 +101,13 @@ export interface MapView {
   zoom?: number
 }
 
+export interface MapInset {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
 export interface MapLabels {
   zoomIn: string
   zoomOut: string
@@ -133,6 +140,14 @@ export interface MapCanvasProps {
    * the case on small screens (the explorer stacks map over list below `lg`).
    */
   scrollSafe?: 'always' | 'narrow'
+  /**
+   * Parts of the map that something else covers, in pixels from each edge.
+   * The view is fitted into what is left, so the centre sits in the middle
+   * of the visible part (the home page hero has a text box over the left).
+   */
+  inset?: MapInset
+  /** Leave out the zoom buttons (the hero has its own controls in that corner). */
+  hideControls?: boolean
   className?: string
   /** Overlays drawn above the map (legend, detail card). */
   children?: React.ReactNode
@@ -287,14 +302,29 @@ function boundsFor(view: MapView): LngLatBoundsLike | null {
   ]
 }
 
-function applyView(map: MapLibre, view: MapView, animate: boolean) {
+/** Room left around a fitted search ring. */
+const VIEW_MARGIN = 28
+
+function applyView(map: MapLibre, view: MapView, animate: boolean, inset?: MapInset) {
   const bounds = boundsFor(view)
+  const padding = {
+    top: (inset?.top ?? 0) + VIEW_MARGIN,
+    right: (inset?.right ?? 0) + VIEW_MARGIN,
+    bottom: (inset?.bottom ?? 0) + VIEW_MARGIN,
+    left: (inset?.left ?? 0) + VIEW_MARGIN,
+  }
   if (bounds) {
-    map.fitBounds(bounds, { padding: 28, maxZoom: 15, duration: animate ? 400 : 0 })
+    map.fitBounds(bounds, { padding, maxZoom: 15, duration: animate ? 400 : 0 })
   } else {
     const zoom = view.zoom ?? 13
-    if (animate) map.easeTo({ center: [view.centre.lng, view.centre.lat], zoom, duration: 400 })
-    else map.jumpTo({ center: [view.centre.lng, view.centre.lat], zoom })
+    const options = {
+      center: [view.centre.lng, view.centre.lat] as [number, number],
+      zoom,
+      // Without an inset this is left alone, as it always was.
+      ...(inset ? { padding: inset } : {}),
+    }
+    if (animate) map.easeTo({ ...options, duration: 400 })
+    else map.jumpTo(options)
   }
 }
 
@@ -315,6 +345,8 @@ export function MapCanvas({
   locating = false,
   labels,
   scrollSafe,
+  inset,
+  hideControls = false,
   className,
   children,
 }: MapCanvasProps) {
@@ -334,10 +366,12 @@ export function MapCanvas({
   const onSelectRef = useRef(onSelect)
   const pickerRef = useRef(picker)
   const viewRef = useRef(view)
+  const insetRef = useRef(inset)
   useEffect(() => {
     onSelectRef.current = onSelect
     pickerRef.current = picker
     viewRef.current = view
+    insetRef.current = inset
   })
 
   /* ── Create the map once ─────────────────────────────────────────── */
@@ -419,16 +453,18 @@ export function MapCanvas({
   const viewKey = view
     ? `${view.centre.lat},${view.centre.lng},${view.radiusKm ?? ''},${view.zoom ?? ''}`
     : ''
+  // A changed inset (the window was resized) fits the view again.
+  const insetKey = inset ? `${inset.top},${inset.right},${inset.bottom},${inset.left}` : ''
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
     const current = viewRef.current
     if (current) {
-      applyView(map, current, !firstView.current)
+      applyView(map, current, !firstView.current, insetRef.current)
       firstView.current = false
     }
     if (map.isStyleLoaded()) syncRing(map, current)
-  }, [viewKey])
+  }, [viewKey, insetKey])
 
   /* ── Result pins ─────────────────────────────────────────────────── */
   useEffect(() => {
@@ -532,7 +568,7 @@ export function MapCanvas({
           sets `position: relative` on its container and would cancel that. */}
       <div ref={containerRef} className="size-full" />
 
-      <div className="absolute right-4 top-4 z-10 flex flex-col gap-2">
+      <div className={cn('absolute right-4 top-4 z-10 flex flex-col gap-2', hideControls && 'hidden')}>
         <div className={CONTROL_GROUP}>
           <button
             type="button"

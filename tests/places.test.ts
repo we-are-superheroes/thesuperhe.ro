@@ -20,6 +20,8 @@ import {
   groupProducts,
   haversineKm,
   looksLikeDuplicate,
+  mapUrl,
+  pickStartingArea,
   samePlaceMatch,
   minorToInput,
   parsePriceToMinor,
@@ -269,6 +271,96 @@ describe('geometry', () => {
   it('coarsens a device position to about 1 km', () => {
     expect(coarsen(46.60124331)).toBe(46.6)
     expect(coarsen(6.68663551)).toBe(6.69)
+  })
+})
+
+describe('pickStartingArea', () => {
+  const lausanne = { centre: { lat: 46.5197, lng: 6.6323 }, label: 'Lausanne' }
+  const zurich = { centre: { lat: 47.3769, lng: 8.5417 }, label: 'Zürich' }
+  const point = (lat: number, lng: number, town: string | null, country = 'CH') => ({
+    lat,
+    lng,
+    town,
+    country,
+  })
+  // About 4 km from the centre of Lausanne.
+  const renens = point(46.5399, 6.5881, 'Renens')
+  const bern = [point(46.948, 7.447, 'Bern'), point(46.952, 7.44, 'bern')]
+  const geneva = point(46.2044, 6.1432, 'Genève')
+
+  it('has nothing to show without places', () => {
+    expect(pickStartingArea(lausanne, [], 10)).toBeNull()
+  })
+
+  it('stays where the visitor is when a place is within the distance', () => {
+    expect(pickStartingArea(lausanne, [renens, ...bern], 10)).toEqual({
+      centre: lausanne.centre,
+      label: 'Lausanne',
+      moved: false,
+    })
+  })
+
+  it('moves to the nearest town with a place when the area is empty', () => {
+    // From Zürich: Bern (about 95 km) is nearer than Renens and Geneva.
+    const start = pickStartingArea(zurich, [geneva, renens, ...bern], 10)
+    expect(start?.moved).toBe(true)
+    expect(start?.label).toBe('Bern')
+  })
+
+  it('treats places in one town as one candidate, at their middle', () => {
+    const start = pickStartingArea(zurich, bern, 10)
+    expect(start?.centre).toEqual({ lat: 46.95, lng: 7.4435 })
+  })
+
+  it('keeps towns of the same name in different countries apart', () => {
+    const start = pickStartingArea(zurich, [point(46.948, 7.447, 'Bern'), point(40, -75, 'Bern', 'US')], 10)
+    expect(start?.centre).toEqual({ lat: 46.948, lng: 7.447 })
+  })
+
+  it('uses the distance to the town, not to its closest place', () => {
+    // "Farville" has one place 55 km east and one 71 km east: its middle
+    // (63 km) is further than "Midtown" (60 km), so Midtown wins although
+    // Farville has the single closest place.
+    const origin = { centre: { lat: 0, lng: 0 }, label: null }
+    const kmToLng = (km: number) => km / 111.195
+    const start = pickStartingArea(
+      origin,
+      [
+        point(0, kmToLng(55), 'Farville', 'XX'),
+        point(0, kmToLng(71), 'Farville', 'XX'),
+        point(0, kmToLng(60), 'Midtown', 'XX'),
+      ],
+      10,
+    )
+    expect(start?.label).toBe('Midtown')
+  })
+
+  it('never lands on a spot with no place in view', () => {
+    // The middle of these two is 60 km from both: stand on the nearer one.
+    const origin = { centre: { lat: 0, lng: 0 }, label: null }
+    const start = pickStartingArea(
+      origin,
+      [point(0, 1, 'Longtown', 'XX'), point(0, 2.08, 'Longtown', 'XX')],
+      10,
+    )
+    expect(start?.centre).toEqual({ lat: 0, lng: 1 })
+  })
+
+  it('counts a place without a town name as a candidate of its own', () => {
+    const start = pickStartingArea(zurich, [point(47.05, 8.3, null), geneva], 10)
+    expect(start).toEqual({ centre: { lat: 47.05, lng: 8.3 }, label: null, moved: true })
+  })
+})
+
+describe('mapUrl', () => {
+  it('carries the town and the distance', () => {
+    expect(mapUrl({ lat: 46.95, lng: 7.4435 }, 'Bern', 25)).toBe('/map?c=46.95%2C7.4435&l=Bern&r=25')
+  })
+
+  it('leaves out the default distance and an unknown centre', () => {
+    expect(mapUrl({ lat: 46.95, lng: 7.4435 }, 'Bern', 10)).toBe('/map?c=46.95%2C7.4435&l=Bern')
+    expect(mapUrl(null, 'Bern', 10)).toBe('/map')
+    expect(mapUrl(null, null, 5)).toBe('/map?r=5')
   })
 })
 

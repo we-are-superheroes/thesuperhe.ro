@@ -189,6 +189,104 @@ export function roundCoordinate(value: number): number {
 }
 
 /* ================================================================
+   Where a map starts
+   ================================================================ */
+
+/** Where the home page map starts when the visitor's own area is not known. */
+export const DEFAULT_MAP_PLACE: { centre: LatLng; label: string } = {
+  centre: { lat: 46.5197, lng: 6.6323 },
+  label: 'Lausanne',
+}
+
+/** One place on the map (a Superhero project or an independent place): its position and its town. */
+export interface PlacePoint {
+  lat: number
+  lng: number
+  /** Town name as stored ("Lausanne"); null when the place has none. */
+  town: string | null
+  country: string | null
+}
+
+export interface StartingArea {
+  centre: LatLng
+  /** Name of the town shown; null when it is the visitor's area and has no name. */
+  label: string | null
+  /** True when the map was moved away from `origin` to the nearest town with a place. */
+  moved: boolean
+}
+
+/**
+ * Where the home page map should start, so that it never opens empty.
+ *
+ * `origin` is where the visitor seems to be. When at least one place of any
+ * kind lies within `radiusKm` of it, the map starts there. Otherwise it
+ * starts at the nearest town that has a place: places that share a town
+ * count as one candidate, put at the middle of that town's places, and
+ * "nearest" is the straight-line distance from the origin to that point.
+ * Null when there are no places at all.
+ *
+ * Only for the automatic starting position. A town the visitor types is
+ * shown as asked, even when nothing is there.
+ */
+export function pickStartingArea(
+  origin: { centre: LatLng; label: string | null },
+  points: PlacePoint[],
+  radiusKm: number,
+): StartingArea | null {
+  if (points.length === 0) return null
+  if (points.some((point) => haversineKm(origin.centre, point) <= radiusKm)) {
+    return { centre: origin.centre, label: origin.label, moved: false }
+  }
+
+  const towns = new Map<string, { label: string | null; points: PlacePoint[] }>()
+  points.forEach((point, index) => {
+    const name = point.town?.trim() || null
+    // A place without a town name is a candidate of its own.
+    const key = name ? `${foldText(name)}|${point.country ?? ''}` : `#${index}`
+    const town = towns.get(key)
+    if (town) town.points.push(point)
+    else towns.set(key, { label: name, points: [point] })
+  })
+
+  let best: { centre: LatLng; label: string | null; km: number } | null = null
+  for (const town of towns.values()) {
+    const middle = {
+      lat: town.points.reduce((sum, point) => sum + point.lat, 0) / town.points.length,
+      lng: town.points.reduce((sum, point) => sum + point.lng, 0) / town.points.length,
+    }
+    // The middle of a spread-out town can be far from all of its places:
+    // then stand on the place closest to the visitor instead.
+    const centre = town.points.some((point) => haversineKm(middle, point) <= radiusKm)
+      ? middle
+      : town.points.reduce((a, b) =>
+          haversineKm(origin.centre, a) <= haversineKm(origin.centre, b) ? a : b,
+        )
+    const km = haversineKm(origin.centre, centre)
+    if (!best || km < best.km) best = { centre, label: town.label, km }
+  }
+  if (!best) return null
+  return {
+    centre: { lat: roundCoordinate(best.centre.lat), lng: roundCoordinate(best.centre.lng) },
+    label: best.label,
+    moved: true,
+  }
+}
+
+/**
+ * The address of /map for a town and distance: what "Open the map" on the
+ * home page links to. Without a centre, /map works out the visitor's area
+ * itself. The default distance is left out, as /map does for its own links.
+ */
+export function mapUrl(centre: LatLng | null, label: string | null, radiusKm: number): string {
+  const params = new URLSearchParams()
+  if (centre) params.set('c', `${centre.lat},${centre.lng}`)
+  if (centre && label) params.set('l', label)
+  if (radiusKm !== DEFAULT_RADIUS_KM) params.set('r', String(radiusKm))
+  const query = params.toString()
+  return query ? `/map?${query}` : '/map'
+}
+
+/* ================================================================
    Slugs
    ================================================================ */
 
