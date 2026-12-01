@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { AUDIENCES } from '@/lib/audiences'
 import { db } from '@/lib/db'
 import { publicPlacesWhere } from '@/lib/places'
 import { PLACE_PAGES_ENABLED } from '@/lib/places-shared'
@@ -37,6 +38,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/projects`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${SITE_URL}/blueprints`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE_URL}/map`, changeFrequency: 'daily', priority: 0.8 },
+    ...AUDIENCES.map((audience) => ({
+      url: `${SITE_URL}/for/${audience}`,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
     { url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE_URL}/terms`, changeFrequency: 'yearly', priority: 0.2 },
     ...projects.map((p) => ({

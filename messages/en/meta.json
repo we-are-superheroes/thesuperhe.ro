@@ -55,5 +55,19 @@
   },
   "curators": {
     "title": "Curators — The Superhero"
+  },
+  "audience": {
+    "individuals": {
+      "title": "For individuals — The Superhero",
+      "description": "Help climate and sustainability projects with the time and the skills you have, from a one-hour step to a whole project."
+    },
+    "associations": {
+      "title": "For associations — The Superhero",
+      "description": "Find volunteers with the right skills for your association's projects and keep the work organised in one place."
+    },
+    "enterprises": {
+      "title": "For enterprises — The Superhero",
+      "description": "Give your teams real local climate and sustainability projects to join, and see what they contributed."
+    }
   }
 }

@@ -25,6 +25,8 @@ const isPublicRoute = createRouteMatcher([
   '/api/cron(.*)',
   '/privacy',
   '/terms',
+  // "Who it's for" pages (individuals, associations, enterprises).
+  '/for/(.*)',
   '/robots.txt',
   '/sitemap.xml',
   '/projects',

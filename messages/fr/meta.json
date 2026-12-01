@@ -55,5 +55,19 @@
   },
   "curators": {
     "title": "Curateurs — The Superhero"
+  },
+  "audience": {
+    "individuals": {
+      "title": "Pour les particuliers — The Superhero",
+      "description": "Aide des projets climat et durabilité avec le temps et les compétences que tu as, d’une étape d’une heure à un projet entier."
+    },
+    "associations": {
+      "title": "Pour les associations — The Superhero",
+      "description": "Trouve des bénévoles avec les bonnes compétences pour les projets de ton association, et garde le travail organisé au même endroit."
+    },
+    "enterprises": {
+      "title": "Pour les entreprises — The Superhero",
+      "description": "Propose à tes équipes de vrais projets climat et durabilité près de chez elles, et vois ce qu’elles ont apporté."
+    }
   }
 }
