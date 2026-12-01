@@ -1,46 +1,38 @@
 {
-  "nav": {
-    "browseProjects": "Projekte durchstöbern",
-    "browseBlueprints": "Blaupausen durchstöbern",
-    "map": "Karte",
-    "howItWorks": "So funktioniert’s",
-    "dashboard": "Dashboard",
-    "signIn": "Anmelden",
-    "getStarted": "Loslegen",
-    "signOut": "Abmelden"
-  },
   "hero": {
     "badge": "Klima & Nachhaltigkeit, gemeinsam",
-    "title": "Kämpf nicht allein.<br></br>Lass uns <em>gemeinsam</em><br></br>Superhelden sein.",
+    "title": "Handle nicht allein.<br></br>Lasst uns gemeinsam <em>Superhelden</em> sein.",
     "subtitle": "Finde Klima- und Nachhaltigkeitsprojekte, die deine Fähigkeiten brauchen — oder bring deine eigene Idee mit und lass Mitstreiter sie mit dir Wirklichkeit werden.",
     "browseProjects": "Projekte durchstöbern",
     "startProject": "Projekt starten",
     "timeNote": "Von 1-Stunden-Aufgaben bis zu langen Projekten",
     "skillsNote": "Alle Fähigkeiten willkommen",
-    "annotation": "echte Projekte, echte Wirkung",
     "notifyChipLabel": "Bald verfügbar",
     "notifyChipText": "Erfahre als Erste(r), wenn Projekte starten",
-    "notifyChipAction": "Benachrichtige mich",
-    "contributors": "{count, plural, one {# Mitwirkende(r)} other {# Mitwirkende}}",
-    "stepsNeedHelp": "{count, plural, one {Bei # Schritt wird Hilfe gesucht} other {Bei # Schritten wird Hilfe gesucht}}",
-    "commitment": "~{hours} Std. Einsatz",
-    "showcaseKicker": "Repair Café",
-    "showcaseQuote": "„Kaputt bringen, repariert mitnehmen.“",
-    "showcaseMeta": "★ Camden, monatlich"
+    "notifyChipAction": "Benachrichtige mich"
+  },
+  "heroMap": {
+    "label": "Karte mit Projekten und nachhaltigen Orten in der Nähe",
+    "openMap": "Karte öffnen",
+    "view": "Ansehen"
   },
   "entry": {
+    "label": "Hier starten",
     "browseTitle": "Projekte durchstöbern",
     "browseDesc": "Filtere nach Fähigkeit, Ort und Zeitaufwand. Finde eins, das passt, und mach mit.",
     "browseCta": "Entdecken",
+    "blueprintsTitle": "Blaupausen durchstöbern",
+    "blueprintsDesc": "Schritt-für-Schritt-Anleitungen für Projekte, die anderswo schon funktioniert haben. Starte dein eigenes aus einer davon.",
+    "blueprintsCta": "Blaupausen ansehen",
+    "mapTitle": "Karte",
+    "mapDesc": "Projekte und nachhaltige Orte in deiner Nähe: Hofläden, Repair-Cafés, Second-Hand-Märkte.",
+    "mapCta": "Karte öffnen",
+    "getStartedTitle": "Loslegen",
+    "getStartedDesc": "Neu hier? Erstelle in unter einer Minute ein Konto.",
+    "getStartedCta": "Registrieren",
     "dashboardTitle": "Dein Dashboard",
     "dashboardDesc": "Angepinnte Projekte, nächste Schritte und was in deinen Projekten gerade passiert.",
-    "dashboardCta": "Dashboard öffnen",
-    "signInTitle": "Anmelden",
-    "signInTitleSignedIn": "Willkommen zurück",
-    "signInDesc": "Schon dabei? Mach weiter, wo du aufgehört hast. Neu hier? Erstell dein Konto in unter einer Minute.",
-    "signInDescSignedIn": "Du bist angemeldet. Ab zu deinem Dashboard und deinen Projekten.",
-    "signInCta": "Anmelden",
-    "signInCtaSignedIn": "Zum Dashboard"
+    "dashboardCta": "Dashboard öffnen"
   },
   "projects": {
     "kicker": "Frisch auf der Plattform",
@@ -50,12 +42,9 @@
     "card": {
       "remoteOk": "Remote möglich",
       "stepsNeedHelp": "{count, plural, one {Bei # Schritt wird Hilfe gesucht} other {Bei # Schritten wird Hilfe gesucht}}",
-      "ageToday": "Neu · heute",
-      "ageDaysAgo": "Neu · vor {days} T.",
-      "ageWeekAgo": "Neu · vor 1 Wo.",
-      "time": "~{hours} Std.",
+      "new": "Neu",
       "joined": "{count} dabei",
-      "view": "Ansehen →"
+      "view": "Ansehen"
     }
   },
   "how": {
@@ -67,7 +56,98 @@
     "step2Title": "Finde, was passt",
     "step2Desc": "Durchstöbere ganze Projekte oder nur einzelne Schritte. Die kleinste Einheit kann eine 30-Minuten-Aufgabe sein — perfekt für einen ruhigen Abend.",
     "step3Title": "Leg los",
-    "step3Desc": "Tritt dem Team bei, übernimm einen Schritt und bring etwas Echtes auf die Straße — mit Menschen, denen dasselbe am Herzen liegt wie dir."
+    "step3Desc": "Tritt dem Team bei, übernimm einen Schritt und bring etwas Echtes auf die Straße — mit Menschen, denen dasselbe am Herzen liegt wie dir.",
+    "audienceKicker": "Das hast du davon",
+    "audiences": {
+      "individuals": {
+        "title": "Für Einzelpersonen",
+        "desc": "Gib eine Stunde oder eine ganze Saison. Nutze die Fähigkeiten, die du nutzen willst, bei Projekten in deiner Nähe."
+      },
+      "associations": {
+        "title": "Für Vereine",
+        "desc": "Bring deine Projekte ein, finde Freiwillige und halte alle an einem Ort koordiniert."
+      },
+      "enterprises": {
+        "title": "Für Unternehmen",
+        "desc": "Gib deinen Teams echte lokale Projekte zum Mitmachen — von einem Nachmittag bis zu einer dauerhaften Partnerschaft."
+      }
+    },
+    "readMore": "Mehr lesen"
+  },
+  "audience": {
+    "kicker": "Für wen es ist",
+    "pointsTitle": "Was du tun kannst",
+    "othersTitle": "Auch für",
+    "browseProjects": "Projekte durchstöbern",
+    "browseBlueprints": "Blaupausen durchstöbern",
+    "getStarted": "Loslegen",
+    "requestOrg": "Organisation anfragen",
+    "individuals": {
+      "title": "Für Einzelpersonen",
+      "lead": "Du willst etwas für den Planeten tun, aber der Einstieg ist schwerer, als er sein müsste. The Superhero hilft dir, deine Zeit, Energie und Fähigkeiten dort einzusetzen, wo sie etwas bewirken.",
+      "points": {
+        "p1": {
+          "title": "Keine große Verpflichtung nötig",
+          "body": "Projekte sind in Schritte aufgeteilt. Jeder Schritt zeigt, wie lange er dauert und welche Fähigkeiten er braucht. Hilf einmal für eine Stunde oder bleib für ein ganzes Projekt."
+        },
+        "p2": {
+          "title": "Wissen, wo du anfängst",
+          "body": "Sag uns deine Fähigkeiten, und wir bringen dich mit den Projekten und Schritten zusammen, die sie brauchen. Du schaust an einer Stelle nach und erfährst von Projekten in deiner Nähe nicht mehr nur durch Zufall."
+        },
+        "p3": {
+          "title": "Sehen, dass deine Hilfe zählt",
+          "body": "Jeder Schritt, den du abschließt, bringt ein echtes Projekt voran. Dein Profil hält fest, bei welchen Projekten du geholfen hast und wie viele Stunden du gegeben hast."
+        },
+        "p4": {
+          "title": "Starte dein eigenes Projekt",
+          "body": "Hast du eine Idee? Starte mit einer Blaupause: einem wiederverwendbaren Projektplan, bei dem die Schritte, die Zeit und die Fähigkeiten schon ausgearbeitet sind. Dann finde Leute, die dir helfen."
+        }
+      }
+    },
+    "associations": {
+      "title": "Für Vereine",
+      "lead": "Mundpropaganda erreicht nur die Menschen, die du schon kennst. The Superhero hilft dir, neue Freiwillige zu finden und sie zu organisieren — alles an einer Stelle.",
+      "points": {
+        "p1": {
+          "title": "Erreiche Menschen, die du noch nicht kennst",
+          "body": "Zeig dein Projekt dort, wo Menschen schon suchen, die helfen wollen. Jeder Schritt nennt die Fähigkeiten, die er braucht, und wir zeigen ihn den Menschen, die sie haben."
+        },
+        "p2": {
+          "title": "Freiwillige an einem Ort organisieren",
+          "body": "Sieh, wer bei welchem Schritt mitmacht, was erledigt ist und wo noch Hilfe gebraucht wird. Das ersetzt die Tabellen und die Gruppenchats."
+        },
+        "p3": {
+          "title": "Mach deine Projekte sichtbar",
+          "body": "Deine Organisation bekommt eine eigene Seite, und deine Projekte erscheinen in der Projektliste und auf der Karte. Poste Updates, um zu zeigen, wie ein Projekt läuft."
+        },
+        "p4": {
+          "title": "Starte mit einer Blaupause",
+          "body": "Blaupausen sind wiederverwendbare Pläne für Projekte wie ein Repair-Café oder eine gemeinschaftliche Solargruppe — mit schon ausgearbeiteten Schritten, Zeit und Fähigkeiten."
+        }
+      }
+    },
+    "enterprises": {
+      "title": "Für Unternehmen",
+      "lead": "Viele Firmen geben ihren Mitarbeitenden Tage für ehrenamtliches Engagement, und die meisten davon werden nie genutzt. The Superhero gibt deinen Teams lokale Projekte zum Mitmachen und zeigt dir, was sie beigetragen haben.",
+      "points": {
+        "p1": {
+          "title": "Lokale Projekte, bereit zum Mitmachen",
+          "body": "Verbring weniger Zeit mit der Suche nach Team-Aktivitäten. Finde Nachhaltigkeitsprojekte in der Nähe eurer Büros, die Leute brauchen — für einen Nachmittag oder für eine dauerhafte Partnerschaft."
+        },
+        "p2": {
+          "title": "Engagement-Tage, die genutzt werden",
+          "body": "Jede(r) Mitarbeitende wählt Schritte, die zu den eigenen Fähigkeiten und der eigenen Zeit passen — allein oder mit dem Team. Zu einer kleinen, klaren Aufgabe sagt man leicht Ja."
+        },
+        "p3": {
+          "title": "Ein Raum für deine Teams",
+          "body": "Deine Firma bekommt eine eigene Seite. Lade Kolleginnen und Kollegen mit einem Code ein und führe Projekte, die nur eure Mitglieder sehen können."
+        },
+        "p4": {
+          "title": "Berichte schon eingebaut",
+          "body": "Ein Dashboard zeigt die Stunden, die eure Mitglieder beigetragen haben, Projekt für Projekt, und du kannst die Zahlen für euer ESG-Reporting exportieren. Jedes Mitglied entscheidet selbst, ob seine Stunden in öffentlichen Projekten gezählt werden."
+        }
+      }
+    }
   },
   "cta": {
     "title": "Bereit zu <em>handeln?</em>",
@@ -149,7 +229,10 @@
     }
   },
   "footer": {
-    "copyright": "© {year} The Superhero · Zusammenarbeit für Klima & Nachhaltigkeit",
+    "tagline": "Zusammenarbeit für Klima & Nachhaltigkeit",
+    "rights": "© {year} The Superhero",
+    "explore": "Entdecken",
+    "community": "Community",
     "projects": "Projekte",
     "blueprints": "Blaupausen",
     "map": "Karte",

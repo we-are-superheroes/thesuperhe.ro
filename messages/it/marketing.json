@@ -1,46 +1,38 @@
 {
-  "nav": {
-    "browseProjects": "Esplora i progetti",
-    "browseBlueprints": "Esplora i modelli",
-    "map": "Mappa",
-    "howItWorks": "Come funziona",
-    "dashboard": "Bacheca",
-    "signIn": "Accedi",
-    "getStarted": "Inizia",
-    "signOut": "Esci"
-  },
   "hero": {
     "badge": "Clima e sostenibilità, insieme",
-    "title": "Non agire da solo.<br></br>Diventiamo <em>supereroi</em><br></br>insieme.",
+    "title": "Non agire da solo.<br></br>Diventiamo <em>supereroi</em> insieme.",
     "subtitle": "Trova progetti per il clima e la sostenibilità che cercano le tue competenze, oppure porta la tua idea e lascia che dei collaboratori ti aiutino a realizzarla.",
     "browseProjects": "Esplora i progetti",
     "startProject": "Avvia un progetto",
     "timeNote": "Da compiti di 1 ora a progetti lunghi",
     "skillsNote": "Tutte le competenze sono benvenute",
-    "annotation": "progetti veri, impatto vero",
     "notifyChipLabel": "In arrivo",
     "notifyChipText": "Scopri per primo quando i progetti prendono il via",
-    "notifyChipAction": "Avvisami",
-    "contributors": "{count, plural, one {# collaboratore} other {# collaboratori}}",
-    "stepsNeedHelp": "{count, plural, one {a # passaggio serve aiuto} other {a # passaggi serve aiuto}}",
-    "commitment": "~{hours}h di impegno",
-    "showcaseKicker": "Repair Café",
-    "showcaseQuote": "“Portalo rotto, riportalo a casa aggiustato.”",
-    "showcaseMeta": "★ Camden, una volta al mese"
+    "notifyChipAction": "Avvisami"
+  },
+  "heroMap": {
+    "label": "Mappa dei progetti e dei luoghi sostenibili vicino a te",
+    "openMap": "Apri la mappa",
+    "view": "Vedi"
   },
   "entry": {
+    "label": "Inizia da qui",
     "browseTitle": "Esplora i progetti",
     "browseDesc": "Filtra per competenza, luogo, impegno di tempo. Trova quello che fa per te e unisciti.",
     "browseCta": "Esplora",
+    "blueprintsTitle": "Esplora i modelli",
+    "blueprintsDesc": "Guide passo passo per progetti che hanno funzionato altrove. Avvia il tuo partendo da uno.",
+    "blueprintsCta": "Vedi i modelli",
+    "mapTitle": "Mappa",
+    "mapDesc": "Progetti e luoghi sostenibili vicino a te: negozi agricoli, repair café, mercatini dell'usato.",
+    "mapCta": "Apri la mappa",
+    "getStartedTitle": "Inizia ora",
+    "getStartedDesc": "Sei nuovo qui? Crea un account in meno di un minuto.",
+    "getStartedCta": "Iscriviti",
     "dashboardTitle": "La tua bacheca",
     "dashboardDesc": "Progetti fissati, prossimi passaggi e cosa succede nei progetti a cui ti sei unito.",
-    "dashboardCta": "Apri la bacheca",
-    "signInTitle": "Accedi",
-    "signInTitleSignedIn": "Bentornato",
-    "signInDesc": "Torni a trovarci? Riprendi da dove ti eri fermato. Nuovo qui? Crea un account in meno di un minuto.",
-    "signInDescSignedIn": "Hai già effettuato l'accesso. Vai alla tua bacheca per vedere i tuoi progetti.",
-    "signInCta": "Accedi",
-    "signInCtaSignedIn": "Vai alla bacheca"
+    "dashboardCta": "Apri la bacheca"
   },
   "projects": {
     "kicker": "Freschi di piattaforma",
@@ -50,12 +42,9 @@
     "card": {
       "remoteOk": "Anche a distanza",
       "stepsNeedHelp": "{count, plural, one {a # passaggio serve aiuto} other {a # passaggi serve aiuto}}",
-      "ageToday": "Nuovo · oggi",
-      "ageDaysAgo": "Nuovo · {days}g fa",
-      "ageWeekAgo": "Nuovo · 1 sett. fa",
-      "time": "~{hours}h",
+      "new": "Nuovo",
       "joined": "{count} già dentro",
-      "view": "Vedi →"
+      "view": "Vedi"
     }
   },
   "how": {
@@ -67,7 +56,98 @@
     "step2Title": "Trova la tua misura",
     "step2Desc": "Esplora interi progetti, o anche solo singoli passaggi. L'unità più piccola può essere un compito da 30 minuti, perfetto per una serata tranquilla.",
     "step3Title": "Mettiti al lavoro",
-    "step3Desc": "Unisciti alla squadra, prendi in carico un passaggio e realizza qualcosa di vero con persone a cui importa quello che importa a te."
+    "step3Desc": "Unisciti alla squadra, prendi in carico un passaggio e realizza qualcosa di vero con persone a cui importa quello che importa a te.",
+    "audienceKicker": "Cosa ci guadagni",
+    "audiences": {
+      "individuals": {
+        "title": "Per le persone",
+        "desc": "Dai un'ora o un'intera stagione. Usa le competenze che vuoi usare, su progetti vicino a te."
+      },
+      "associations": {
+        "title": "Per le associazioni",
+        "desc": "Porta i tuoi progetti, trova volontari e tieni tutti coordinati in un unico posto."
+      },
+      "enterprises": {
+        "title": "Per le aziende",
+        "desc": "Offri ai tuoi team progetti locali reali a cui unirsi, da un pomeriggio a una collaborazione duratura."
+      }
+    },
+    "readMore": "Scopri di più"
+  },
+  "audience": {
+    "kicker": "A chi è rivolto",
+    "pointsTitle": "Cosa puoi fare",
+    "othersTitle": "Anche per",
+    "browseProjects": "Esplora i progetti",
+    "browseBlueprints": "Esplora i modelli",
+    "getStarted": "Inizia ora",
+    "requestOrg": "Richiedi un'organizzazione",
+    "individuals": {
+      "title": "Per le persone",
+      "lead": "Vuoi fare qualcosa per il pianeta, ma iniziare è più difficile del dovuto. The Superhero ti aiuta a mettere il tuo tempo, la tua energia e le tue competenze dove fanno davvero la differenza.",
+      "points": {
+        "p1": {
+          "title": "Senza grandi impegni",
+          "body": "I progetti sono divisi in passaggi. Ogni passaggio indica quanto tempo richiede e quali competenze servono. Dai una mano una volta per un'ora, oppure resta per tutto un progetto."
+        },
+        "p2": {
+          "title": "Sai da dove iniziare",
+          "body": "Dicci le tue competenze e ti abbiniamo ai progetti e ai passaggi che ne hanno bisogno. Controlli un solo posto e non scopri più i progetti vicino a te solo per caso."
+        },
+        "p3": {
+          "title": "Vedi che il tuo aiuto conta",
+          "body": "Ogni passaggio che completi fa avanzare un progetto reale. Il tuo profilo tiene traccia dei progetti a cui hai contribuito e delle ore che hai dato."
+        },
+        "p4": {
+          "title": "Avvia il tuo progetto",
+          "body": "Hai un'idea? Parti da un modello: un piano di progetto riutilizzabile con i passaggi, il tempo e le competenze già definiti. Poi trova le persone che ti aiutano."
+        }
+      }
+    },
+    "associations": {
+      "title": "Per le associazioni",
+      "lead": "Il passaparola raggiunge solo le persone che già conosci. The Superhero ti aiuta a trovare nuovi volontari e a organizzarli, tutto in un unico posto.",
+      "points": {
+        "p1": {
+          "title": "Raggiungi persone che non conosci ancora",
+          "body": "Metti il tuo progetto dove cerca già chi vuole dare una mano. Ogni passaggio elenca le competenze che servono e lo mostriamo alle persone che le hanno."
+        },
+        "p2": {
+          "title": "Organizza i volontari in un unico posto",
+          "body": "Vedi chi ha preso in carico quale passaggio, cosa è fatto e cosa serve ancora. Sostituisce i fogli di calcolo e le chat di gruppo."
+        },
+        "p3": {
+          "title": "Rendi visibili i tuoi progetti",
+          "body": "La tua organizzazione ha una pagina tutta sua e i tuoi progetti compaiono nella lista dei progetti e sulla mappa. Pubblica aggiornamenti per mostrare come procede un progetto."
+        },
+        "p4": {
+          "title": "Parti da un modello",
+          "body": "I modelli sono piani riutilizzabili per progetti come un repair café o un gruppo solare di comunità, con i passaggi, il tempo e le competenze già definiti."
+        }
+      }
+    },
+    "enterprises": {
+      "title": "Per le aziende",
+      "lead": "Molte aziende offrono ai dipendenti giornate di volontariato e la maggior parte di queste giornate non viene mai usata. The Superhero dà ai tuoi team progetti locali a cui unirsi e ti mostra il loro contributo.",
+      "points": {
+        "p1": {
+          "title": "Progetti locali, pronti a cui unirsi",
+          "body": "Perdi meno tempo a cercare attività di gruppo. Trova progetti di sostenibilità vicino ai tuoi uffici che hanno bisogno di persone, per un pomeriggio o per una collaborazione duratura."
+        },
+        "p2": {
+          "title": "Giornate di volontariato che vengono usate",
+          "body": "Ogni dipendente sceglie i passaggi adatti alle sue competenze e al suo tempo, da solo o con il proprio team. A un compito piccolo e chiaro è facile dire di sì."
+        },
+        "p3": {
+          "title": "Uno spazio per i tuoi team",
+          "body": "La tua azienda ha una pagina tutta sua. Invita i colleghi con un codice e porta avanti progetti visibili solo ai tuoi membri."
+        },
+        "p4": {
+          "title": "Reportistica integrata",
+          "body": "Una dashboard mostra le ore che i tuoi membri hanno contribuito, progetto per progetto, e puoi esportare i dati per la tua reportistica ESG. Ogni membro decide se contare le sue ore sui progetti pubblici."
+        }
+      }
+    }
   },
   "cta": {
     "title": "Pronto ad <em>agire?</em>",
@@ -149,7 +229,10 @@
     }
   },
   "footer": {
-    "copyright": "© {year} The Superhero · collaborazione per clima e sostenibilità",
+    "tagline": "collaborazione per il clima e la sostenibilità",
+    "rights": "© {year} The Superhero",
+    "explore": "Esplora",
+    "community": "Community",
     "projects": "Progetti",
     "blueprints": "Modelli",
     "map": "Mappa",

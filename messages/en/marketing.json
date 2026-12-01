@@ -1,46 +1,38 @@
 {
-  "nav": {
-    "browseProjects": "Browse projects",
-    "browseBlueprints": "Browse blueprints",
-    "map": "Map",
-    "howItWorks": "How it works",
-    "dashboard": "Dashboard",
-    "signIn": "Sign in",
-    "getStarted": "Get started",
-    "signOut": "Sign out"
-  },
   "hero": {
     "badge": "Climate & sustainability, together",
-    "title": "Don't act alone.<br></br>Let's be <em>superheroes</em><br></br>together.",
+    "title": "Don't act alone.<br></br>Let's be <em>superheroes</em> together.",
     "subtitle": "Find climate and sustainability projects that need your skills, or bring your own idea and let collaborators help you make it real.",
     "browseProjects": "Browse projects",
     "startProject": "Start a project",
     "timeNote": "From 1-hour tasks to long projects",
     "skillsNote": "All skills welcome",
-    "annotation": "real projects, real impact",
     "notifyChipLabel": "Launching soon",
     "notifyChipText": "Be first to hear when projects go live",
-    "notifyChipAction": "Notify me",
-    "contributors": "{count, plural, one {# contributor} other {# contributors}}",
-    "stepsNeedHelp": "{count, plural, one {# step needs help} other {# steps need help}}",
-    "commitment": "~{hours}h commitment",
-    "showcaseKicker": "Repair Café",
-    "showcaseQuote": "“Bring it broken, take it fixed.”",
-    "showcaseMeta": "★ Camden, monthly"
+    "notifyChipAction": "Notify me"
+  },
+  "heroMap": {
+    "label": "Map of projects and sustainable places nearby",
+    "openMap": "Open the map",
+    "view": "View"
   },
   "entry": {
+    "label": "Start here",
     "browseTitle": "Browse projects",
     "browseDesc": "Filter by skill, location, time commitment. Find one that fits and join in.",
     "browseCta": "Explore",
+    "blueprintsTitle": "Browse blueprints",
+    "blueprintsDesc": "Step-by-step guides for projects that have worked elsewhere. Start your own from one.",
+    "blueprintsCta": "See blueprints",
+    "mapTitle": "Map",
+    "mapDesc": "Projects and sustainable places near you: farm shops, repair cafés, second-hand markets.",
+    "mapCta": "Open the map",
+    "getStartedTitle": "Get started",
+    "getStartedDesc": "New here? Create an account in under a minute.",
+    "getStartedCta": "Sign up",
     "dashboardTitle": "Your dashboard",
     "dashboardDesc": "Pinned projects, next steps, and what's happening on the projects you've joined.",
-    "dashboardCta": "Open dashboard",
-    "signInTitle": "Sign in",
-    "signInTitleSignedIn": "Welcome back",
-    "signInDesc": "Returning? Pick up where you left off. New here? Create an account in under a minute.",
-    "signInDescSignedIn": "You're signed in. Head to your dashboard to see your projects.",
-    "signInCta": "Sign in",
-    "signInCtaSignedIn": "Go to dashboard"
+    "dashboardCta": "Open dashboard"
   },
   "projects": {
     "kicker": "Fresh on the platform",
@@ -50,12 +42,9 @@
     "card": {
       "remoteOk": "Remote OK",
       "stepsNeedHelp": "{count, plural, one {# step needs help} other {# steps need help}}",
-      "ageToday": "New · today",
-      "ageDaysAgo": "New · {days}d ago",
-      "ageWeekAgo": "New · 1w ago",
-      "time": "~{hours}h",
+      "new": "New",
       "joined": "{count} joined",
-      "view": "View →"
+      "view": "View"
     }
   },
   "how": {
@@ -67,7 +56,98 @@
     "step2Title": "Find a fit",
     "step2Desc": "Browse whole projects, or just single steps. The smallest unit can be a 30-minute task, perfect for a quiet evening.",
     "step3Title": "Get to work",
-    "step3Desc": "Join the team, claim a step, and ship something real with people who care about the same thing you do."
+    "step3Desc": "Join the team, claim a step, and ship something real with people who care about the same thing you do.",
+    "audienceKicker": "What's in it for you",
+    "audiences": {
+      "individuals": {
+        "title": "For individuals",
+        "desc": "Give an hour or a season. Use the skills you want to use, on projects near you."
+      },
+      "associations": {
+        "title": "For associations",
+        "desc": "Bring your projects, find volunteers and keep everyone coordinated in one place."
+      },
+      "enterprises": {
+        "title": "For enterprises",
+        "desc": "Give your teams real local projects to join, from an afternoon to a lasting partnership."
+      }
+    },
+    "readMore": "Read more"
+  },
+  "audience": {
+    "kicker": "Who it's for",
+    "pointsTitle": "What you can do",
+    "othersTitle": "Also for",
+    "browseProjects": "Browse projects",
+    "browseBlueprints": "Browse blueprints",
+    "getStarted": "Get started",
+    "requestOrg": "Request an organisation",
+    "individuals": {
+      "title": "For individuals",
+      "lead": "You want to do something for the planet, but it is harder than it should be to start. The Superhero helps you put your time, energy and skills where they make a difference.",
+      "points": {
+        "p1": {
+          "title": "No big commitment needed",
+          "body": "Projects are split into steps. Each step says how long it takes and which skills it needs. Help once for an hour, or stay for a whole project."
+        },
+        "p2": {
+          "title": "Know where to start",
+          "body": "Tell us your skills and we match you with the projects and steps that need them. You check one place, and no longer find out about local projects only by chance."
+        },
+        "p3": {
+          "title": "See that your help counts",
+          "body": "Every step you finish moves a real project forward. Your profile keeps a record of the projects you helped and the hours you gave."
+        },
+        "p4": {
+          "title": "Start your own project",
+          "body": "Have an idea? Start from a blueprint: a reusable project plan with the steps, the time and the skills already worked out. Then find people to help you."
+        }
+      }
+    },
+    "associations": {
+      "title": "For associations",
+      "lead": "Word of mouth only reaches the people you already know. The Superhero helps you find new volunteers and organise them, all in one place.",
+      "points": {
+        "p1": {
+          "title": "Reach people you do not know yet",
+          "body": "Put your project where people who want to help are already looking. Each step lists the skills it needs, and we show it to the people who have them."
+        },
+        "p2": {
+          "title": "Organise volunteers in one place",
+          "body": "See who has joined which step, what is done and what still needs help. It replaces the spreadsheets and the group chats."
+        },
+        "p3": {
+          "title": "Make your projects visible",
+          "body": "Your organisation gets its own page, and your projects appear in the project list and on the map. Post updates to show how a project is going."
+        },
+        "p4": {
+          "title": "Start from a blueprint",
+          "body": "Blueprints are reusable plans for projects such as a repair café or a community solar group, with the steps, the time and the skills already worked out."
+        }
+      }
+    },
+    "enterprises": {
+      "title": "For enterprises",
+      "lead": "Many companies give their employees volunteering days, and most of those days are never used. The Superhero gives your teams local projects to join, and shows you what they contributed.",
+      "points": {
+        "p1": {
+          "title": "Local projects, ready to join",
+          "body": "Spend less time looking for team activities. Find sustainability projects near your offices that need people, for one afternoon or for a lasting partnership."
+        },
+        "p2": {
+          "title": "Volunteering days that get used",
+          "body": "Each employee chooses steps that fit their skills and their time, alone or with their team. A small, clear task is easy to say yes to."
+        },
+        "p3": {
+          "title": "A space for your teams",
+          "body": "Your company gets its own page. Invite colleagues with a code and run projects that only your members can see."
+        },
+        "p4": {
+          "title": "Reporting built in",
+          "body": "A dashboard shows the hours your members contributed, project by project, and you can export the figures for your ESG reporting. Each member decides whether their hours on public projects are counted."
+        }
+      }
+    }
   },
   "cta": {
     "title": "Ready to <em>act?</em>",
@@ -149,7 +229,10 @@
     }
   },
   "footer": {
-    "copyright": "© {year} The Superhero · climate & sustainability collaboration",
+    "tagline": "climate & sustainability collaboration",
+    "rights": "© {year} The Superhero",
+    "explore": "Explore",
+    "community": "Community",
     "projects": "Projects",
     "blueprints": "Blueprints",
     "map": "Map",
