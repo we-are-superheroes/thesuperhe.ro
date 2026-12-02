@@ -1,11 +1,15 @@
 import type { Metadata } from 'next'
+import Image, { type StaticImageData } from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 import { getTranslations } from 'next-intl/server'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { AUDIENCES, AUDIENCE_POINTS, isAudience } from '@/lib/audiences'
+import associationsPhoto from '@/public/audience/associations.jpg'
+import enterprisesPhoto from '@/public/audience/enterprises.jpg'
+import individualsPhoto from '@/public/audience/individuals.jpg'
+import { AUDIENCES, AUDIENCE_POINTS, isAudience, type Audience } from '@/lib/audiences'
 import { PublicNavbar } from '@/components/public/navbar'
 import { SiteFooter } from '@/components/marketing/site-footer'
 import {
@@ -25,13 +29,37 @@ import {
    All text lives in the `marketing` catalog under `audience`.
    ================================================================ */
 
+/**
+ * The title photo of each page, from Pixabay (free to use, no credit needed):
+ *   individuals  — one pair of hands planting, by Lynniet17 (photo 5315602; its right
+ *                  edge is cut off, where a clothing logo was)
+ *   associations — a group carrying away what they cleaned up, by Peggy_Marco (2290949)
+ *   enterprises  — four people arm in arm, looking out over a field, by Dimhou (3575167)
+ * They only set the mood, so they carry no alt text.
+ */
+/**
+ * For a photo whose subject is in its middle: on wide screens the photo is
+ * laid out wider than the page, which moves its middle to the right of the
+ * text box (the far right of the photo is cut off).
+ */
+const OFF_CENTRE = 'lg:right-auto lg:w-[125%]'
+
+const PHOTOS: Record<Audience, { src: StaticImageData; className?: string }> = {
+  individuals: { src: individualsPhoto, className: OFF_CENTRE },
+  associations: { src: associationsPhoto },
+  enterprises: { src: enterprisesPhoto, className: OFF_CENTRE },
+}
+
 type Params = Promise<{ audience: string }>
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { audience } = await params
   if (!isAudience(audience)) return {}
   const t = await getTranslations('meta.audience')
-  return { title: t(`${audience}.title`), description: t(`${audience}.description`) }
+  return {
+    title: t(`${audience}.title`),
+    description: t(`${audience}.description`),
+  }
 }
 
 export default async function AudiencePage({ params }: { params: Params }) {
@@ -67,26 +95,45 @@ export default async function AudiencePage({ params }: { params: Params }) {
     <>
       <PublicNavbar signedIn={signedIn} widthClassName="max-w-[1200px]" />
       <main>
-        <section className="border-b border-border-subtle">
-          <div className={cn(CONTAINER, 'flex flex-col gap-5 py-14 lg:py-24')}>
-            <div className={cn(KICKER, 'text-fg-tertiary')}>{t('kicker')}</div>
-            <h1 className="font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.06] tracking-[-0.025em]">
-              {t(`${audience}.title`)}
-            </h1>
-            <p className="max-w-[680px] text-lg leading-[1.55] text-fg-secondary">
-              {t(`${audience}.lead`)}
-            </p>
-            <div className="mt-1 flex flex-wrap gap-3">
-              {actions.map((action, index) => (
-                <Link
-                  key={action.href}
-                  href={action.href}
-                  className={cn(BTN_LG, index === 0 ? BTN_LG_PRIMARY : BTN_LG_SECONDARY)}
-                >
-                  {action.label}
-                  {index === 0 && <ArrowRight className="size-4" aria-hidden />}
-                </Link>
-              ))}
+        {/* Like the home page hero: on wide screens the photo fills the
+            section and the text sits in a box over its left side. On
+            narrower screens the photo is a band above the text. */}
+        <section className="relative overflow-hidden border-b border-border-subtle">
+          <div
+            className={cn(
+              'relative aspect-[16/9] bg-bg-surface lg:absolute lg:inset-0 lg:aspect-auto',
+              PHOTOS[audience].className,
+            )}
+          >
+            <Image
+              src={PHOTOS[audience].src}
+              alt=""
+              fill
+              priority
+              placeholder="blur"
+              sizes="100vw"
+              className="object-cover"
+            />
+          </div>
+          <div className={cn(CONTAINER, 'relative flex items-center py-10 lg:min-h-[600px] lg:py-16')}>
+            <div className="flex w-full flex-col gap-5 lg:max-w-[540px] lg:rounded-2xl lg:border lg:border-border-default lg:bg-bg-base lg:p-10 lg:shadow-xl">
+              <div className={cn(KICKER, 'text-fg-tertiary')}>{t('kicker')}</div>
+              <h1 className="font-display text-[clamp(2.4rem,4vw,3.25rem)] leading-[1.08] tracking-[-0.025em]">
+                {t(`${audience}.title`)}
+              </h1>
+              <p className="text-lg leading-[1.55] text-fg-secondary">{t(`${audience}.lead`)}</p>
+              <div className="mt-1 flex flex-wrap gap-3">
+                {actions.map((action, index) => (
+                  <Link
+                    key={action.href}
+                    href={action.href}
+                    className={cn(BTN_LG, index === 0 ? BTN_LG_PRIMARY : BTN_LG_SECONDARY)}
+                  >
+                    {action.label}
+                    {index === 0 && <ArrowRight className="size-4" aria-hidden />}
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </section>
