@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
@@ -23,6 +23,7 @@ import { SelectBox } from '@/components/platform/project-form-bits'
 import { ProjectStatusBadge } from '@/components/platform/project-status-badge'
 import { CARD_SHELL, CardFooter, CardHeader, FactList, FactRow } from '@/components/ui/card-bits'
 import { IMG_CLASS, TYPE_SQUARE_CLASS } from '@/lib/project-type-style'
+import { FilterMenu, QUIET_BUTTON } from '@/components/map/map-filters'
 
 /* ================================================================
    Types
@@ -102,6 +103,7 @@ export function BrowseProjectsClient({
   myOrgs: Array<{ slug: string; name: string; count: number }>
 }) {
   const t = useTranslations('browse')
+  const tm = useTranslations('map')
   const [query, setQuery] = useState('')
   const [skillSearch, setSkillSearch] = useState('')
   const [locationSearch, setLocationSearch] = useState('')
@@ -115,6 +117,19 @@ export function BrowseProjectsClient({
   const [sort, setSort] = useState<SortKey>('recent')
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  // The filter menu that is open (wide screens). A click anywhere outside
+  // the menus closes it.
+  const [menu, setMenu] = useState<string | null>(null)
+  useEffect(() => {
+    if (!menu) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-filter-menu]')) {
+        setMenu(null)
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [menu])
 
   const filtered = useMemo(() => {
     return projects
@@ -223,36 +238,143 @@ export function BrowseProjectsClient({
   const total = projects.length
   const showing = filtered.length
 
+  /* The filters, once: drawn as menus on wide screens and as one panel on
+     phones. `body(inMenu)` is the search box (where there is one) and the
+     list of tick boxes; in a menu the list may be longer. */
+  interface FilterGroupSpec {
+    key: string
+    label: string
+    selected: Set<string>
+    clear: () => void
+    body: (inMenu: boolean) => React.ReactNode
+  }
+  const filterGroups: FilterGroupSpec[] = []
+  const addGroup = (
+    key: string,
+    label: string,
+    items: Array<{ id: string; label: string; count: number }>,
+    selected: Set<string>,
+    setSelected: (next: Set<string>) => void,
+    search?: { value: string; onChange: (value: string) => void; placeholder: string },
+  ) =>
+    filterGroups.push({
+      key,
+      label,
+      selected,
+      clear: () => {
+        setSelected(new Set())
+        search?.onChange('')
+      },
+      body: (inMenu) => (
+        <>
+          {search && <FilterSearchInput {...search} />}
+          <CheckList
+            items={items}
+            selected={selected}
+            onToggle={(id) => toggle(selected, setSelected, id)}
+            tall={inMenu}
+          />
+        </>
+      ),
+    })
+  // Your organisations: only shown to members of at least one.
+  if (myOrgs.length > 0) {
+    addGroup(
+      'org',
+      t('filters.yourOrganisations'),
+      myOrgs.map((o) => ({ id: o.slug, label: o.name, count: o.count })),
+      selectedOrgs,
+      setSelectedOrgs,
+    )
+  }
+  addGroup(
+    'type',
+    t('filters.typeOfProject'),
+    projectTypes.map((type) => ({ id: type.id, label: type.name, count: type.count })),
+    selectedTypes,
+    setSelectedTypes,
+  )
+  addGroup(
+    'skill',
+    t('filters.skillsNeeded'),
+    visibleSkills.map((skill) => ({ id: skill.id, label: skill.name, count: skill.count })),
+    selectedSkills,
+    setSelectedSkills,
+    {
+      value: skillSearch,
+      onChange: setSkillSearch,
+      placeholder: t('filters.searchSkillsPlaceholder'),
+    },
+  )
+  addGroup(
+    'location',
+    t('filters.location'),
+    visibleLocations.map((l) => ({ id: l.name, label: l.name, count: l.count })),
+    selectedLocations,
+    setSelectedLocations,
+    {
+      value: locationSearch,
+      onChange: setLocationSearch,
+      placeholder: t('filters.searchLocationsPlaceholder'),
+    },
+  )
+  if (countries.length > 0) {
+    addGroup(
+      'country',
+      t('filters.country'),
+      visibleCountries.map((c) => ({ id: c.code, label: c.label, count: c.count })),
+      selectedCountries,
+      setSelectedCountries,
+      {
+        value: countrySearch,
+        onChange: setCountrySearch,
+        placeholder: t('filters.searchCountriesPlaceholder'),
+      },
+    )
+  }
+  if (languages.length > 0) {
+    addGroup(
+      'language',
+      t('filters.language'),
+      languages.map((l) => ({ id: l.code, label: l.label, count: l.count })),
+      selectedLanguages,
+      setSelectedLanguages,
+    )
+  }
+
   return (
     <>
-      {/* Topbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-4 sm:gap-6 sm:px-10 sm:py-5">
-        <div className="relative order-2 w-full min-w-0 max-w-[480px] flex-1 sm:order-1 sm:w-auto">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-tertiary" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('topbar.searchPlaceholder')}
-            className="w-full rounded-lg border border-neutral-700 bg-bg-surface py-2.5 pl-10 pr-3.5 font-sans text-sm text-fg-primary outline-none transition-colors duration-fast placeholder:text-fg-tertiary focus:border-amber-500"
-          />
-        </div>
-        <div className="order-1 flex items-center gap-3 sm:order-2">
-          <button
-            type="button"
-            className="hidden size-[38px] items-center justify-center rounded-lg border border-neutral-700 bg-bg-surface text-fg-secondary transition-colors hover:border-neutral-600 hover:text-fg-primary sm:flex"
-            title={t('topbar.notificationsTitle')}
-          >
-            <Bell className="size-[18px]" />
-          </button>
-          <Link
-            href="/projects/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-amber-900 transition-all duration-standard hover:-translate-y-px hover:bg-amber-400 hover:shadow-glow-amber"
-          >
-            <Plus className="size-3.5" strokeWidth={2.5} />
-            <span className="hidden sm:inline">{t('topbar.startProject')}</span>
-            <span className="sm:hidden">{t('topbar.startProjectShort')}</span>
-          </Link>
+      {/* Topbar: the line runs edge to edge; the search box and the button
+          keep to the same column as the page below. */}
+      <div className="border-b border-white/[0.08]">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5 lg:px-10">
+          <div className="relative order-2 w-full min-w-0 max-w-[480px] flex-1 sm:order-1 sm:w-auto">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-tertiary" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('topbar.searchPlaceholder')}
+              className="w-full rounded-lg border border-neutral-700 bg-bg-surface py-2.5 pl-10 pr-3.5 font-sans text-sm text-fg-primary outline-none transition-colors duration-fast placeholder:text-fg-tertiary focus:border-amber-500"
+            />
+          </div>
+          <div className="order-1 flex items-center gap-3 sm:order-2">
+            <button
+              type="button"
+              className="hidden size-[38px] items-center justify-center rounded-lg border border-neutral-700 bg-bg-surface text-fg-secondary transition-colors hover:border-neutral-600 hover:text-fg-primary sm:flex"
+              title={t('topbar.notificationsTitle')}
+            >
+              <Bell className="size-[18px]" />
+            </button>
+            <Link
+              href="/projects/new"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-amber-900 transition-all duration-standard hover:-translate-y-px hover:bg-amber-400 hover:shadow-glow-amber"
+            >
+              <Plus className="size-3.5" strokeWidth={2.5} />
+              <span className="hidden sm:inline">{t('topbar.startProject')}</span>
+              <span className="sm:hidden">{t('topbar.startProjectShort')}</span>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -290,16 +412,12 @@ export function BrowseProjectsClient({
         </button>
 
         {/* Browse layout */}
-        <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
-          {/* Filters */}
+        <section className="flex flex-col gap-5">
+          {/* Filters on phones: one panel, opened by the button above. */}
           <aside
             className={cn(
-              'flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-bg-surface p-5 sm:p-6',
-              // Never taller than the viewport: every filter group stays
-              // reachable without scrolling past the results; the panel
-              // scrolls itself if a short screen still can't fit it.
-              'lg:sticky lg:top-6 lg:max-h-[calc(100vh-48px)] lg:overflow-y-auto',
-              mobileFiltersOpen ? 'flex' : 'hidden lg:flex',
+              'flex-col gap-5 rounded-2xl border border-white/[0.08] bg-bg-surface p-5 lg:hidden',
+              mobileFiltersOpen ? 'flex' : 'hidden',
             )}
           >
             <div className="flex items-baseline justify-between">
@@ -312,90 +430,34 @@ export function BrowseProjectsClient({
                 {t('filters.clearAll')}
               </button>
             </div>
-
-            {/* Your organisations (only shown to members of at least one) */}
-            {myOrgs.length > 0 && (
-              <FilterGroup label={t('filters.yourOrganisations')}>
-                <CheckList
-                  items={myOrgs.map((o) => ({ id: o.slug, label: o.name, count: o.count }))}
-                  selected={selectedOrgs}
-                  onToggle={(k) => toggle(selectedOrgs, setSelectedOrgs, k)}
-                />
+            {filterGroups.map((group) => (
+              <FilterGroup key={group.key} label={group.label}>
+                {group.body(false)}
               </FilterGroup>
-            )}
-
-            {/* Type */}
-            <FilterGroup label={t('filters.typeOfProject')}>
-              <CheckList
-                items={projectTypes.map((t) => ({ id: t.id, label: t.name, count: t.count }))}
-                selected={selectedTypes}
-                onToggle={(k) => toggle(selectedTypes, setSelectedTypes, k)}
-              />
-            </FilterGroup>
-
-            {/* Skills */}
-            <FilterGroup label={t('filters.skillsNeeded')}>
-              <FilterSearchInput
-                value={skillSearch}
-                onChange={setSkillSearch}
-                placeholder={t('filters.searchSkillsPlaceholder')}
-              />
-              <CheckList
-                items={visibleSkills.map((s) => ({ id: s.id, label: s.name, count: s.count }))}
-                selected={selectedSkills}
-                onToggle={(k) => toggle(selectedSkills, setSelectedSkills, k)}
-              />
-            </FilterGroup>
-
-            {/* Location */}
-            <FilterGroup label={t('filters.location')}>
-              <FilterSearchInput
-                value={locationSearch}
-                onChange={setLocationSearch}
-                placeholder={t('filters.searchLocationsPlaceholder')}
-              />
-              <CheckList
-                items={visibleLocations.map((l) => ({ id: l.name, label: l.name, count: l.count }))}
-                selected={selectedLocations}
-                onToggle={(k) => toggle(selectedLocations, setSelectedLocations, k)}
-              />
-            </FilterGroup>
-
-            {/* Country (ISO) */}
-            {countries.length > 0 && (
-              <FilterGroup label={t('filters.country')}>
-                <FilterSearchInput
-                  value={countrySearch}
-                  onChange={setCountrySearch}
-                  placeholder={t('filters.searchCountriesPlaceholder')}
-                />
-                <CheckList
-                  items={visibleCountries.map((c) => ({
-                    id: c.code,
-                    label: c.label,
-                    count: c.count,
-                  }))}
-                  selected={selectedCountries}
-                  onToggle={(k) => toggle(selectedCountries, setSelectedCountries, k)}
-                />
-              </FilterGroup>
-            )}
-
-            {/* Language */}
-            {languages.length > 0 && (
-              <FilterGroup label={t('filters.language')}>
-                <CheckList
-                  items={languages.map((l) => ({
-                    id: l.code,
-                    label: l.label,
-                    count: l.count,
-                  }))}
-                  selected={selectedLanguages}
-                  onToggle={(k) => toggle(selectedLanguages, setSelectedLanguages, k)}
-                />
-              </FilterGroup>
-            )}
+            ))}
           </aside>
+
+          {/* Filters on wide screens: one small menu per filter, in a row. */}
+          <div className="hidden flex-wrap items-center gap-2 lg:flex">
+            {filterGroups.map((group) => (
+              <FilterMenu
+                key={group.key}
+                label={group.label}
+                count={group.selected.size}
+                open={menu === group.key}
+                onOpenChange={(open) => setMenu(open ? group.key : null)}
+                clearLabel={tm('page.filters.clear')}
+                onClear={group.clear}
+              >
+                <div className="flex flex-col gap-3">{group.body(true)}</div>
+              </FilterMenu>
+            ))}
+            {activeChips.length > 0 && (
+              <button type="button" onClick={clearAll} className={cn(QUIET_BUTTON, 'h-9')}>
+                {t('filters.clearAll')}
+              </button>
+            )}
+          </div>
 
           {/* Results */}
           <div className="flex min-w-0 flex-col gap-5">
@@ -485,7 +547,7 @@ export function BrowseProjectsClient({
                 </p>
               </div>
             ) : view === 'grid' ? (
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {filtered.map((p) => (
                   <ProjectCard key={p.id} project={p} />
                 ))}
@@ -547,17 +609,25 @@ function CheckList({
   items,
   selected,
   onToggle,
+  tall = false,
 }: {
   items: Array<{ id: string; label: string; count: number }>
   selected: Set<string>
   onToggle: (id: string) => void
+  /** In a menu the list has more room than in the panel on phones. */
+  tall?: boolean
 }) {
   const t = useTranslations('browse')
   if (items.length === 0) {
     return <div className="text-sm text-fg-tertiary">{t('filters.noMatches')}</div>
   }
   return (
-    <div className="flex max-h-[152px] shrink-0 flex-col gap-2 overflow-y-auto pr-1">
+    <div
+      className={cn(
+        'flex shrink-0 flex-col gap-2 overflow-y-auto pr-1',
+        tall ? 'max-h-[280px]' : 'max-h-[152px]',
+      )}
+    >
       {items.map((item) => {
         const isChecked = selected.has(item.id)
         return (
@@ -620,7 +690,7 @@ function ProjectCard({ project: p }: { project: BrowseProject }) {
             src={p.coverImageUrl}
             alt=""
             fill
-            sizes="(min-width: 768px) 50vw, 100vw"
+            sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
             className="object-cover"
           />
         )}

@@ -101,26 +101,30 @@ export function OrganisationsClient({
   return (
     <div className="flex h-full flex-1 flex-col overflow-y-auto">
       {/* Topbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-4 sm:gap-6 sm:px-10 sm:py-5">
-        <div className="relative order-2 w-full min-w-0 max-w-[480px] flex-1 sm:order-1 sm:w-auto">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-tertiary" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('list.searchPlaceholder')}
-            className="w-full rounded-lg border border-neutral-700 bg-bg-surface py-2.5 pl-10 pr-3.5 font-sans text-sm text-fg-primary outline-none transition-colors duration-fast placeholder:text-fg-tertiary focus:border-amber-500"
-          />
-        </div>
-        <div className="order-1 flex items-center gap-3 sm:order-2">
-          <Link
-            href="/orgs/request"
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-amber-900 transition-all duration-standard hover:-translate-y-px hover:bg-amber-400 hover:shadow-glow-amber"
-          >
-            <Plus className="size-3.5" strokeWidth={2.5} />
-            <span className="hidden sm:inline">{t('list.request')}</span>
-            <span className="sm:hidden">{t('list.requestShort')}</span>
-          </Link>
+      {/* The line runs edge to edge; the search box and the button keep to
+          the same column as the page below. */}
+      <div className="border-b border-white/[0.08]">
+        <div className="mx-auto flex w-full max-w-[880px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5 lg:px-10">
+          <div className="relative order-2 w-full min-w-0 max-w-[480px] flex-1 sm:order-1 sm:w-auto">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-tertiary" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('list.searchPlaceholder')}
+              className="w-full rounded-lg border border-neutral-700 bg-bg-surface py-2.5 pl-10 pr-3.5 font-sans text-sm text-fg-primary outline-none transition-colors duration-fast placeholder:text-fg-tertiary focus:border-amber-500"
+            />
+          </div>
+          <div className="order-1 flex items-center gap-3 sm:order-2">
+            <Link
+              href="/orgs/request"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-amber-900 transition-all duration-standard hover:-translate-y-px hover:bg-amber-400 hover:shadow-glow-amber"
+            >
+              <Plus className="size-3.5" strokeWidth={2.5} />
+              <span className="hidden sm:inline">{t('list.request')}</span>
+              <span className="sm:hidden">{t('list.requestShort')}</span>
+            </Link>
+          </div>
         </div>
       </div>
 
