@@ -29,12 +29,14 @@ import { openState } from '@/lib/opening-hours'
 import {
   DEFAULT_RADIUS_KM,
   MAP_PLACE_COOKIE,
+  MAX_RADIUS_KM,
   encodeMapPlaceCookie,
   haversineKm,
   RADIUS_OPTIONS_KM,
   coarsen,
   directionsUrl,
   foldText,
+  roundCoordinate,
   type LatLng,
   type PlaceCategory,
   type PlaceOperator,
@@ -192,6 +194,27 @@ export function MapExplorer({
   const [local, setLocal] = useState<{ centre: LatLng; places: PlaceResult[] } | null>(null)
   const [locating, setLocating] = useState(false)
 
+  // The visitor moved the map: the search ring follows, and the results are
+  // the places inside it. `moved` is the middle of the ring; `reloaded` holds
+  // the places loaded around a spot the first set did not reach; `anchor` is
+  // where the view was last fitted from (set when the distance changes after
+  // a move, so the map stays where the visitor put it). All three are
+  // forgotten when a town is chosen or "use my location" is used, and none
+  // of them is written to the URL.
+  const [moved, setMoved] = useState<LatLng | null>(null)
+  const [reloaded, setReloaded] = useState<{ centre: LatLng; places: PlaceResult[] } | null>(null)
+  const [anchor, setAnchor] = useState<LatLng | null>(null)
+  const reloadTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const reloadSeq = useRef(0)
+  useEffect(() => () => clearTimeout(reloadTimer.current), [])
+  const forgetMove = () => {
+    clearTimeout(reloadTimer.current)
+    reloadSeq.current++
+    setMoved(null)
+    setReloaded(null)
+    setAnchor(null)
+  }
+
   // The filter menu that is open (wide screens), and the sheet (phones):
   // opened at the top from the area button, or at the filters.
   const [menu, setMenu] = useState<'source' | 'category' | 'operator' | null>(null)
@@ -216,14 +239,28 @@ export function MapExplorer({
   if (urlKey !== seenUrlKey) {
     setSeenUrlKey(urlKey)
     setLocal(null)
+    setMoved(null)
+    setReloaded(null)
+    setAnchor(null)
     setWhereText(centreLabel ?? '')
     setHits(null)
     setWhereError(null)
   }
 
   const centre = local?.centre ?? urlCentre
-  const places = local?.places ?? urlPlaces
   const placeName = local ? t('page.myLocation') : centreLabel
+  // The places loaded, and where they were loaded around (they reach the
+  // largest search distance from there).
+  const loadedCentre = reloaded?.centre ?? centre
+  const loadedPlaces = reloaded?.places ?? local?.places ?? urlPlaces
+  // Once the map has been moved, distances are measured from the middle of the ring.
+  const places = useMemo(
+    () =>
+      moved
+        ? loadedPlaces.map((p) => ({ ...p, distanceKm: haversineKm(moved, p) }))
+        : loadedPlaces,
+    [loadedPlaces, moved],
+  )
 
   const listRef = useRef<HTMLUListElement>(null)
   const now = useMemo(() => new Date(nowMs), [nowMs])
@@ -332,7 +369,29 @@ export function MapExplorer({
   /* ── Handlers ─────────────────────────────────────────────────────── */
   const changeRadius = (value: number) => {
     setRadius(value)
+    // Fit the new distance around where the visitor has moved the map to.
+    if (moved) setAnchor(moved)
     syncUrl({ radius: value })
+  }
+
+  /** The map came to rest with the middle of the ring at `at`. */
+  const onViewCentre = (at: LatLng, byVisitor: boolean) => {
+    // Our own moves (fitting a town, showing a chosen place) do not count
+    // until the visitor has moved the map themselves.
+    if (!centre || (!byVisitor && !moved)) return
+    const next = { lat: roundCoordinate(at.lat), lng: roundCoordinate(at.lng) }
+    setMoved(next)
+    // The loaded places reach the largest distance from where they were
+    // loaded. Once the ring goes past that, load around its new middle,
+    // after a short wait so a quick series of moves asks only once.
+    clearTimeout(reloadTimer.current)
+    if (!loadedCentre || haversineKm(next, loadedCentre) <= MAX_RADIUS_KM - radius) return
+    const seq = ++reloadSeq.current
+    reloadTimer.current = setTimeout(async () => {
+      const result = await loadPlacesNearAction(next).catch(() => null)
+      // Quiet when it fails: the pins already there stay.
+      if (seq === reloadSeq.current && result?.success) setReloaded(result.data)
+    }, 400)
   }
   const changeQuery = (value: string) => {
     setQ(value)
@@ -517,6 +576,7 @@ export function MapExplorer({
           setWhereError(result.error)
           return
         }
+        forgetMove()
         setLocal(result.data)
         setWhereText(t('page.myLocation'))
         setSelectedSlug(null)
@@ -856,22 +916,12 @@ export function MapExplorer({
             <>
               <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-6">
                 <p className="text-sm text-fg-secondary" aria-live="polite">
-                  {placeName
-                    ? t.rich('page.count', {
-                        count: visible.length,
-                        km: radius,
-                        place: placeName,
-                        strong: (chunks) => (
-                          <strong className="font-semibold text-fg-primary">{chunks}</strong>
-                        ),
-                      })
-                    : t.rich('page.countNearYou', {
-                        count: visible.length,
-                        km: radius,
-                        strong: (chunks) => (
-                          <strong className="font-semibold text-fg-primary">{chunks}</strong>
-                        ),
-                      })}
+                  {t.rich('page.count', {
+                    count: visible.length,
+                    strong: (chunks) => (
+                      <strong className="font-semibold text-fg-primary">{chunks}</strong>
+                    ),
+                  })}
                 </p>
                 <label className="flex shrink-0 items-center gap-1.5 text-sm text-fg-secondary">
                   {t('page.sortLabel')}
@@ -1064,7 +1114,9 @@ export function MapExplorer({
         >
           <MapView
             className="absolute inset-0"
-            view={centre ? { centre, radiusKm: radius } : null}
+            view={centre ? { centre: anchor ?? centre, radiusKm: radius } : null}
+            ringFollowsView
+            onViewCentre={onViewCentre}
             fallback={fallback}
             pins={pins}
             // The open place stays highlighted while its details are shown.
