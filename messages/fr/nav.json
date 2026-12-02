@@ -44,12 +44,47 @@
     "closeMenuAriaLabel": "Fermer le menu"
   },
   "publicNav": {
+    "mainAriaLabel": "Navigation principale",
     "browseProjects": "Explorer les projets",
     "browseBlueprints": "Explorer les modèles",
     "map": "Carte",
-    "howItWorks": "Comment ça marche",
     "signIn": "Se connecter",
-    "getStarted": "Commencer"
+    "getStarted": "Commencer",
+    "dashboard": "Tableau de bord",
+    "signOut": "Se déconnecter",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "newTab": "(s’ouvre dans un nouvel onglet)",
+    "whoFor": {
+      "label": "Pour qui",
+      "individuals": {
+        "title": "Pour les particuliers",
+        "short": "Particuliers",
+        "desc": "Donne une heure ou une saison, avec les compétences que tu veux mettre à profit."
+      },
+      "associations": {
+        "title": "Pour les associations",
+        "short": "Associations",
+        "desc": "Trouve des bénévoles et coordonne tout le monde au même endroit."
+      },
+      "enterprises": {
+        "title": "Pour les entreprises",
+        "short": "Entreprises",
+        "desc": "De vrais projets locaux que tes équipes peuvent rejoindre."
+      }
+    },
+    "learn": {
+      "label": "Découvrir",
+      "howItWorks": {
+        "title": "Comment ça marche",
+        "desc": "Les compétences, les projets et les étapes, en trois minutes."
+      },
+      "discord": {
+        "title": "Communauté sur Discord",
+        "short": "Discord",
+        "desc": "Rencontre les personnes qui créent et rejoignent des projets."
+      }
+    }
   },
   "themePicker": {
     "themes": {

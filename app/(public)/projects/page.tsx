@@ -9,29 +9,13 @@ import {
   COUNTRIES as ISO_COUNTRIES,
   LANGUAGES as ISO_LANGUAGES,
 } from '@/lib/locales'
+import { imgKeyForType } from '@/lib/project-type-style'
 
 /* ================================================================
    BROWSE PROJECTS — server component
    Fetches all active projects + filter taxonomies from the DB,
    then hands them to a client component for filtering/sorting.
    ================================================================ */
-
-const TYPE_IMG_KEY: Record<string, string> = {
-  'Community Energy': 'energy',
-  'Urban Rewilding': 'rewild',
-  'Repair & Reuse': 'circular',
-  'Policy Advocacy': 'policy',
-  'Food & Agriculture': 'food',
-  'Transport & Mobility': 'mobility',
-  'Water & Conservation': 'water',
-  'Education & Awareness': 'education',
-  'Biodiversity': 'rewild',
-  'Waste Reduction': 'circular',
-  'Climate Finance': 'energy',
-  'Research & Data': 'policy',
-  'Built Environment': 'mobility',
-  'Ocean & Marine': 'water',
-}
 
 async function getBrowseData(userId: string | null): Promise<{
   projects: BrowseProject[]
@@ -140,7 +124,7 @@ async function getBrowseData(userId: string | null): Promise<{
       language: p.language,
       type: p.projectType?.name ?? t('fallback.otherType'),
       typeId: p.projectType?.id ?? null,
-      imgKey: (p.projectType?.name && TYPE_IMG_KEY[p.projectType.name]) ?? 'rewild',
+      imgKey: imgKeyForType(p.projectType?.name),
       coverImageUrl: p.coverImageUrl ?? null,
       skills: Array.from(skillNameSet),
       skillIds: Array.from(skillIdSet),

@@ -100,6 +100,34 @@ export async function loadMessages(locale: Locale): Promise<Record<string, Messa
   return Object.fromEntries(entries)
 }
 
+/**
+ * Only the named messages of a catalog, for a client component that needs a
+ * few strings of a namespace its route group does not ship whole (the map in
+ * the home page hero). A path names one message or a whole branch:
+ * `map.page.legend`, `map.categories`. Unknown paths are skipped.
+ */
+export function pickMessagePaths(
+  messages: Record<string, unknown>,
+  paths: readonly string[],
+): Record<string, MessageTree> {
+  const out: Record<string, MessageTree> = {}
+  for (const path of paths) {
+    const keys = path.split('.')
+    let source: unknown = messages
+    for (const key of keys) {
+      source = typeof source === 'object' && source !== null ? (source as MessageTree)[key] : undefined
+    }
+    if (source === undefined) continue
+    let target: MessageTree = out
+    keys.slice(0, -1).forEach((key) => {
+      const next = target[key]
+      target = target[key] = typeof next === 'object' ? next : {}
+    })
+    target[keys[keys.length - 1]] = source as string | MessageTree
+  }
+  return out
+}
+
 /** Subset a loaded catalog to the namespaces a client provider ships. */
 export function pickMessages<T extends Record<string, MessageTree>>(
   messages: T,

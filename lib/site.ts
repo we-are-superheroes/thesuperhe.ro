@@ -26,3 +26,10 @@ function resolveSiteUrl(): string {
 }
 
 export const SITE_URL = resolveSiteUrl()
+
+/**
+ * Invitation to the community's Discord server, linked from the header and
+ * the footer. A public link; NEXT_PUBLIC_DISCORD_URL replaces it without a
+ * code change (a new invitation, another server).
+ */
+export const DISCORD_URL = process.env.NEXT_PUBLIC_DISCORD_URL || 'https://discord.gg/4DYPzJWzxg'

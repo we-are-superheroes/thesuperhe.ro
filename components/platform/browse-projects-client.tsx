@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { SelectBox } from '@/components/platform/project-form-bits'
 import { ProjectStatusBadge } from '@/components/platform/project-status-badge'
 import { CARD_SHELL, CardFooter, CardHeader, FactList, FactRow } from '@/components/ui/card-bits'
+import { IMG_CLASS, TYPE_SQUARE_CLASS } from '@/lib/project-type-style'
 
 /* ================================================================
    Types
@@ -74,38 +75,6 @@ interface CodeOption {
 }
 
 type SortKey = 'recent' | 'needs' | 'progress'
-
-/* ================================================================
-   Image-key → tailwind class map
-   (each gradient mirrors the design's `.img-*` classes)
-   ================================================================ */
-
-const IMG_CLASS: Record<string, string> = {
-  energy: '[background:radial-gradient(circle_at_60%_40%,#4A7FD4_0%,transparent_60%),linear-gradient(135deg,#0E1A2B,#2E5FAA)]',
-  rewild: '[background:radial-gradient(circle_at_70%_60%,#4a8b6e_0%,transparent_60%),linear-gradient(135deg,#1a3d2c,#6b9d7e)]',
-  circular: '[background:radial-gradient(circle_at_30%_50%,#f4a535_0%,transparent_70%),linear-gradient(160deg,#5C3600,#B86E00)]',
-  policy: '[background:radial-gradient(circle_at_50%_30%,#B2D0F5_0%,transparent_65%),linear-gradient(160deg,#152236,#1B3A6B)]',
-  food: '[background:radial-gradient(circle_at_25%_70%,#7DD3B0_0%,transparent_70%),linear-gradient(135deg,#1A5C40,#3DAF7C)]',
-  mobility: '[background:radial-gradient(circle_at_70%_30%,#FAD08F_0%,transparent_60%),linear-gradient(160deg,#2E1A00,#8A5200)]',
-  water: '[background:radial-gradient(circle_at_30%_50%,#7AAEE8_0%,transparent_65%),linear-gradient(135deg,#060D18,#1B3A6B)]',
-  education: '[background:radial-gradient(circle_at_60%_50%,#F7BD64_0%,transparent_60%),linear-gradient(135deg,#2A3A52,#5A7090)]',
-}
-
-/**
- * One flat colour per image key, for the square in the card header:
- * taken from the gradient above. Decoration only — the type name
- * beside it carries the meaning.
- */
-const TYPE_SQUARE_CLASS: Record<string, string> = {
-  energy: 'bg-[#4A7FD4]',
-  rewild: 'bg-[#6b9d7e]',
-  circular: 'bg-[#B86E00]',
-  policy: 'bg-[#B2D0F5]',
-  food: 'bg-[#3DAF7C]',
-  mobility: 'bg-[#8A5200]',
-  water: 'bg-[#7AAEE8]',
-  education: 'bg-[#5A7090]',
-}
 
 /** Skills named on a card before the rest are counted as "+N". */
 const CARD_SKILLS_SHOWN = 4

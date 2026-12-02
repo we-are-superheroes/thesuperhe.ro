@@ -3,7 +3,9 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse, TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser'
 import { SUPPORTED_LOCALES } from '@/lib/locale-shared'
-import { NAMESPACES } from '@/i18n/messages'
+import { NAMESPACES, pickMessagePaths } from '@/i18n/messages'
+import { AUDIENCES, AUDIENCE_POINTS } from '@/lib/audiences'
+import { HERO_MAP_MESSAGES } from '@/components/marketing/hero-map-messages'
 
 /* ================================================================
    Catalog integrity. Until the first translation run (phase 7 of
@@ -139,4 +141,45 @@ describe('message catalogs', () => {
       }
     })
   }
+})
+
+/* The home page hero ships a hand-picked few `map` messages to the browser
+   (pickMessagePaths). A renamed or removed message would silently go
+   missing there, so every path in the list must exist in English; and the
+   audience pages read their points through untyped keys. */
+describe('picked messages', () => {
+  const tree = (ns: string) => loadNamespace('en', ns)
+  const catalog = { map: tree('map'), marketing: tree('marketing') }
+
+  it('every message the hero map needs exists', () => {
+    const picked = pickMessagePaths(catalog, HERO_MAP_MESSAGES)
+    const found = new Set(
+      [...flatten(picked as Tree).keys()].flatMap((key) => {
+        // A path may name one message or a whole branch.
+        const parts = key.split('.')
+        return parts.map((_, index) => parts.slice(0, index + 1).join('.'))
+      }),
+    )
+    for (const path of HERO_MAP_MESSAGES) expect(found, path).toContain(path)
+  })
+
+  it('pickMessagePaths keeps only what is named', () => {
+    const picked = pickMessagePaths(
+      { map: { page: { a: 'A', b: 'B', deep: { c: 'C' } }, other: 'x' } },
+      ['map.page.a', 'map.page.deep', 'map.missing.key'],
+    )
+    expect(picked).toEqual({ map: { page: { a: 'A', deep: { c: 'C' } } } })
+  })
+
+  it('every audience page has its texts', () => {
+    const audience = flatten(catalog.marketing.audience as Tree)
+    for (const name of AUDIENCES) {
+      expect(audience.has(`${name}.title`), name).toBe(true)
+      expect(audience.has(`${name}.lead`), name).toBe(true)
+      for (const key of AUDIENCE_POINTS[name]) {
+        expect(audience.has(`${name}.points.${key}.title`), `${name}.${key}`).toBe(true)
+        expect(audience.has(`${name}.points.${key}.body`), `${name}.${key}`).toBe(true)
+      }
+    }
+  })
 })

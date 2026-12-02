@@ -55,5 +55,19 @@
   },
   "curators": {
     "title": "Kuratoren — The Superhero"
+  },
+  "audience": {
+    "individuals": {
+      "title": "Für Einzelpersonen — The Superhero",
+      "description": "Hilf Klima- und Nachhaltigkeitsprojekten mit der Zeit und den Fähigkeiten, die du hast — von einem einstündigen Schritt bis zum ganzen Projekt."
+    },
+    "associations": {
+      "title": "Für Vereine — The Superhero",
+      "description": "Finde Freiwillige mit den passenden Fähigkeiten für die Projekte deines Vereins und halte die Arbeit an einem Ort organisiert."
+    },
+    "enterprises": {
+      "title": "Für Unternehmen — The Superhero",
+      "description": "Biete deinen Teams echte lokale Klima- und Nachhaltigkeitsprojekte zum Mitmachen und sieh, was sie beigetragen haben."
+    }
   }
 }

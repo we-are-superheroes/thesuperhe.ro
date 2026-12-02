@@ -28,6 +28,7 @@ import {
   type PlaceCategory,
   type PlaceData,
   type PlaceOperator,
+  type PlacePoint,
 } from '@/lib/places-shared'
 
 /* ================================================================
@@ -282,6 +283,32 @@ export async function findPlacesNear(
     .map((row) => toResult(row, centre, translations.get(row.id)))
     .filter((place) => place.distanceKm <= radiusKm)
     .sort((a, b) => a.distanceKm - b.distanceKm)
+}
+
+/**
+ * Where every place on the map is (Superhero projects and independent
+ * places alike): position and town only. For choosing where the home page
+ * map starts (pickStartingArea() in lib/places-shared.ts). Reads through
+ * publicPlacesWhere(), so a place whose project is not public is never
+ * counted.
+ */
+export async function listPlacePoints(): Promise<PlacePoint[]> {
+  const rows = await db.place.findMany({
+    where: {
+      AND: [
+        publicPlacesWhere(),
+        { operatingStatus: { not: 'permanently_closed' } },
+      ],
+    },
+    select: { latitude: true, longitude: true, city: true, country: true },
+    take: 20000,
+  })
+  return rows.map((row) => ({
+    lat: row.latitude,
+    lng: row.longitude,
+    town: row.city,
+    country: row.country,
+  }))
 }
 
 const DETAIL_SELECT = {

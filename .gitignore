@@ -55,3 +55,6 @@ next-env.d.ts
 /existing_prisma
 .tmp-designs/
 nppBackup/
+
+# full-size originals of the audience page photos (the *_l.jpg files are the ones used)
+/public/audience/*_o.jpg
