@@ -7,7 +7,6 @@
  */
 export const HERO_MAP_MESSAGES = [
   'marketing.heroMap',
-  'map.page.legend',
   'map.page.zoomIn',
   'map.page.zoomOut',
   'map.page.useMyLocation',

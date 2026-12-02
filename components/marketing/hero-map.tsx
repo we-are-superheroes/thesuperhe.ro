@@ -56,8 +56,8 @@ function subscribeWide(onChange: () => void) {
 /** The right edge shared by everything laid over the map: the page's content edge. */
 const EDGE = 'right-[max(2rem,calc((100%-1200px)/2+2rem))]'
 
-/** Height of the button and legend laid over the top of the map: the ring is fitted below them. */
-const TOP_INSET = 96
+/** Height of the button laid over the top of the map: the ring is fitted below it. */
+const TOP_INSET = 76
 
 export function HeroShell({
   map,
@@ -218,10 +218,11 @@ function HeroMapLayer({
         scrollSafe="always"
         quietGestures
         inset={inset}
-        hideControls
       />
 
-      <div className={cn('absolute top-6 z-10 flex flex-col items-end gap-3', EDGE)}>
+      {/* At the page's content edge, but never over the zoom buttons in the
+          corner (they sit where they do on /map). The top lines up with them. */}
+      <div className="absolute right-[max(72px,calc((100%-1200px)/2+2rem))] top-4 z-10">
         <Link
           // Where /map would start for this visitor anyway, the place stays
           // out of the address: a guessed position never ends up in a link.
@@ -236,27 +237,6 @@ function HeroMapLayer({
           {th('openMap')}
           <ArrowRight className="size-3.5" aria-hidden />
         </Link>
-
-        <div
-          role="group"
-          aria-label={t('page.legend.label')}
-          className="flex items-center gap-3.5 rounded-full border border-border-default bg-bg-surface px-3 py-1.5 text-xs text-fg-secondary"
-        >
-          <span className="inline-flex items-center gap-2">
-            <i
-              className="inline-block size-3 rotate-45 rounded-[3px] border-[1.5px] border-amber-900 bg-amber-500"
-              aria-hidden
-            />
-            {t('page.legend.hero')}
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <i
-              className="inline-block size-3 rounded-full border-[1.5px] border-[#152236] bg-[#F5F8FB]"
-              aria-hidden
-            />
-            {t('page.legend.indie')}
-          </span>
-        </div>
       </div>
 
       {selected && (

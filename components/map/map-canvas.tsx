@@ -146,8 +146,6 @@ export interface MapCanvasProps {
    * of the visible part (the home page hero has a text box over the left).
    */
   inset?: MapInset
-  /** Leave out the zoom buttons (the hero has its own controls in that corner). */
-  hideControls?: boolean
   /** A click on the map itself, not on a pin (the hero puts its card away). */
   onBackgroundClick?: () => void
   /**
@@ -361,7 +359,6 @@ export function MapCanvas({
   labels,
   scrollSafe,
   inset,
-  hideControls = false,
   onBackgroundClick,
   ringFollowsView = false,
   onViewCentre,
@@ -631,7 +628,7 @@ export function MapCanvas({
         )}
       />
 
-      <div className={cn('absolute right-4 top-4 z-10 flex flex-col gap-2', hideControls && 'hidden')}>
+      <div className="absolute right-4 top-4 z-10 flex flex-col gap-2">
         <div className={CONTROL_GROUP}>
           <button
             type="button"
