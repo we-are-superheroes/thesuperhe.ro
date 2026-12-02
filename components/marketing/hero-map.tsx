@@ -6,28 +6,24 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  useTransition,
   type RefObject,
 } from 'react'
 import Link from 'next/link'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { geocodeAction } from '@/app/(public)/map/actions'
 import { loadHeroPlacesAction } from '@/app/(marketing)/hero-map-actions'
-import type { GeocodeHit } from '@/lib/geocode'
-import { fetchSuggestions, rememberedSuggestions, suggestUrl } from '@/lib/geocode-suggest'
 import type { HeroMapStart, HeroPlace } from '@/lib/hero-map'
 import {
   DEFAULT_RADIUS_KM,
-  RADIUS_OPTIONS_KM,
+  MAX_RADIUS_KM,
+  haversineKm,
   mapUrl,
   placeUrl,
   type LatLng,
 } from '@/lib/places-shared'
 import { MapView } from '@/components/map/map-loader'
 import { useMapLabels } from '@/components/map/use-map-labels'
-import { FIELD, WhereFeedback, WhereField } from '@/components/map/map-filters'
 import { CATEGORY_SQUARE_CLASS, SourceBadge } from '@/components/map/place-bits'
 import { CARD_SHELL, CardFooter, CardHeader } from '@/components/ui/card-bits'
 import type { MapInset, MapPin as MapPinData } from '@/components/map/map-canvas'
@@ -43,8 +39,9 @@ import type { MapInset, MapPin as MapPinData } from '@/components/map/map-canvas
    real impact" block used before it.
 
    Where the map starts is worked out on the server (lib/hero-map.ts).
-   A town the visitor types here is shown as asked, even when nothing
-   is there.
+   From there the visitor moves the map: the ring stays in the middle
+   of the visible part, and the places inside it are the ones shown.
+   There is no town field here; "Open the map" leads to /map for that.
    ================================================================ */
 
 /** Tailwind's `lg`. Keep in step with the `lg:` classes below. */
@@ -59,7 +56,7 @@ function subscribeWide(onChange: () => void) {
 /** The right edge shared by everything laid over the map: the page's content edge. */
 const EDGE = 'right-[max(2rem,calc((100%-1200px)/2+2rem))]'
 
-/** Height of the controls laid over the top of the map: the ring is fitted below them. */
+/** Height of the button and legend laid over the top of the map: the ring is fitted below them. */
 const TOP_INSET = 96
 
 export function HeroShell({
@@ -107,18 +104,8 @@ export function HeroShell({
   )
 }
 
-/** The nearest Superhero project in view: the one the map opens on. */
-function nearestProject(places: HeroPlace[], radius: number): string | null {
-  return places.find((place) => place.projectId && place.distanceKm <= radius)?.slug ?? null
-}
-
-interface Area {
-  centre: LatLng
-  label: string | null
-  /** False once the visitor has chosen a town of their own. */
-  sameAsMap: boolean
-  places: HeroPlace[]
-}
+/** The ring: fixed at the default distance, as the hero has no distance picker. */
+const RADIUS_KM = DEFAULT_RADIUS_KM
 
 function HeroMapLayer({
   start,
@@ -131,33 +118,17 @@ function HeroMapLayer({
 }) {
   const t = useTranslations('map')
   const th = useTranslations('marketing.heroMap')
-  const locale = useLocale()
   const mapLabels = useMapLabels()
 
-  const [area, setArea] = useState<Area>(start)
-  const [radius, setRadius] = useState<number>(DEFAULT_RADIUS_KM)
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(() =>
-    nearestProject(start.places, DEFAULT_RADIUS_KM),
-  )
-
-  // The town field and its lookup.
-  const [whereText, setWhereText] = useState(start.label ?? '')
-  const [hits, setHits] = useState<GeocodeHit[] | null>(null)
-  const [whereError, setWhereError] = useState<string | null>(null)
-  const [searching, startSearch] = useTransition()
-  // Suggestions while typing, as on /map: a short wait after the last
-  // keystroke, then a request that is cancelled as soon as the text changes
-  // again. The counter makes sure a late answer never replaces a newer one.
-  const suggestTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const suggestRequest = useRef<AbortController | null>(null)
-  const lookupSeq = useRef(0)
-  useEffect(
-    () => () => {
-      clearTimeout(suggestTimer.current)
-      suggestRequest.current?.abort()
-    },
-    [],
-  )
+  // The places loaded so far: everything within the largest distance of `centre`.
+  const [loaded, setLoaded] = useState<{ centre: LatLng; places: HeroPlace[] }>(start)
+  // The middle of the ring. Follows the map; null until the visitor moves it.
+  const [moved, setMoved] = useState<LatLng | null>(null)
+  const focus = moved ?? start.centre
+  // No place is chosen until the visitor clicks a pin.
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
+  // So that an answer that arrives late never replaces a newer one.
+  const loadSeq = useRef(0)
 
   /* ── The part of the map the text box covers ──────────────────────── */
   const [inset, setInset] = useState<MapInset | undefined>(undefined)
@@ -185,8 +156,8 @@ function HeroMapLayer({
   }, [sectionRef, boxRef])
 
   const visible = useMemo(
-    () => area.places.filter((place) => place.distanceKm <= radius),
-    [area.places, radius],
+    () => loaded.places.filter((place) => haversineKm(focus, place) <= RADIUS_KM),
+    [loaded.places, focus],
   )
   const selected = visible.find((place) => place.slug === selectedSlug) ?? null
 
@@ -206,138 +177,65 @@ function HeroMapLayer({
     [visible, t],
   )
 
-  /* ── Town lookup ──────────────────────────────────────────────────── */
-  /** Forget any suggestion lookup still waiting or under way. */
-  const cancelSuggestions = () => {
-    clearTimeout(suggestTimer.current)
-    suggestRequest.current?.abort()
-    suggestRequest.current = null
-    return ++lookupSeq.current
-  }
+  // The view is only given once: after that the visitor moves the map.
+  const view = useMemo(() => ({ centre: start.centre, radiusKm: RADIUS_KM }), [start.centre])
 
-  const changeWhere = (value: string) => {
-    setWhereText(value)
-    setWhereError(null)
-    const seq = cancelSuggestions()
-    // The centre only tips the order of the matches (rounded to whole degrees).
-    const url = suggestUrl(value, locale, area.centre)
-    if (!url) {
-      setHits(null)
-      return
-    }
-    const show = (found: GeocodeHit[] | null) => setHits(found && found.length > 0 ? found : null)
-    // Seen before on this page: at once.
-    const known = rememberedSuggestions(url)
-    if (known) {
-      show(known)
-      return
-    }
-    suggestTimer.current = setTimeout(async () => {
-      const request = new AbortController()
-      suggestRequest.current = request
-      const found = await fetchSuggestions(url, request.signal)
-      if (seq !== lookupSeq.current) return
-      // Quiet when it fails: the search button still does the full lookup.
-      show(found)
-    }, 150)
-  }
-
-  /** Show the town the visitor chose, whatever is (or is not) there. */
-  const goToHit = (hit: GeocodeHit) => {
-    const seq = cancelSuggestions()
-    setHits(null)
-    setWhereError(null)
-    setWhereText(hit.name)
-    const centre = { lat: hit.lat, lng: hit.lng }
-    startSearch(async () => {
-      const result = await loadHeroPlacesAction(centre).catch(() => null)
-      if (seq !== lookupSeq.current) return
-      if (!result) setWhereError(t('page.loadFailed'))
-      else if (!result.success) setWhereError(result.error)
-      else {
-        setArea({ centre, label: hit.name, sameAsMap: false, places: result.data })
-        setSelectedSlug(nearestProject(result.data, radius))
-      }
-    })
-  }
-
-  const searchWhere = (event: React.FormEvent) => {
-    event.preventDefault()
-    const text = whereText.trim()
-    if (text.length < 2) return
-    const seq = cancelSuggestions()
-    setWhereError(null)
-    startSearch(async () => {
-      const result = await geocodeAction(text, area.centre).catch(() => null)
-      if (seq !== lookupSeq.current) return
-      if (!result) setWhereError(t('page.loadFailed'))
-      else if (!result.success) setWhereError(result.error)
-      else if (result.data.length === 0) setWhereError(t('page.whereNoMatch'))
-      else if (result.data.length === 1) goToHit(result.data[0])
-      else setHits(result.data)
-    })
+  /** The map came to rest: the ring is now around `centre`. */
+  const onViewCentre = (at: LatLng, byVisitor: boolean) => {
+    // Our own first fit of the view is not a move.
+    if (!byVisitor && !moved) return
+    // About 10 m: plenty here, and it keeps the "Open the map" address short.
+    const centre = { lat: Math.round(at.lat * 1e4) / 1e4, lng: Math.round(at.lng * 1e4) / 1e4 }
+    setMoved(centre)
+    // The loaded places cover the largest distance around where they were
+    // loaded. Once the ring reaches past that, load around the new middle.
+    if (haversineKm(centre, loaded.centre) <= MAX_RADIUS_KM - RADIUS_KM) return
+    const seq = ++loadSeq.current
+    void loadHeroPlacesAction(centre)
+      .then((result) => {
+        // Quiet when it fails: the pins already there stay.
+        if (seq === loadSeq.current && result.success) setLoaded({ centre, places: result.data })
+      })
+      .catch(() => {})
   }
 
   return (
     <div role="group" aria-label={th('label')} className="absolute inset-0 max-lg:hidden">
       <MapView
         className="absolute inset-0"
-        view={{ centre: area.centre, radiusKm: radius }}
+        view={view}
         pins={pins}
         selectedId={selected?.slug ?? null}
-        // A second click on the chosen pin puts its card away.
+        // A second click on the chosen pin puts its card away, and so does a
+        // click on the map itself.
         onSelect={(slug) => setSelectedSlug((current) => (current === slug ? null : slug))}
+        onBackgroundClick={() => setSelectedSlug(null)}
+        ringFollowsView
+        onViewCentre={onViewCentre}
         labels={mapLabels}
+        // The page scrolls past the map; the hint MapLibre would lay across
+        // the whole map each time is left out.
         scrollSafe="always"
+        quietGestures
         inset={inset}
         hideControls
       />
 
       <div className={cn('absolute top-6 z-10 flex flex-col items-end gap-3', EDGE)}>
-        <div className="flex items-center gap-2 rounded-2xl border border-border-default bg-bg-surface p-2 shadow-md">
-          <WhereField
-            id="hero-where"
-            className="w-[168px] xl:w-[216px]"
-            value={whereText}
-            onChange={changeWhere}
-            onSubmit={searchWhere}
-            searching={searching}
-            hits={hits}
-            onChoose={goToHit}
-          />
-          <div className={cn(FIELD, 'shrink-0')}>
-            <label htmlFor="hero-radius" className="sr-only">
-              {t('page.distanceLabel')}
-            </label>
-            <select
-              id="hero-radius"
-              value={radius}
-              onChange={(event) => setRadius(Number(event.target.value))}
-              className="h-full cursor-pointer bg-transparent text-sm text-fg-primary outline-none!"
-            >
-              {RADIUS_OPTIONS_KM.map((value) => (
-                <option key={value} value={value} className="bg-bg-surface text-fg-primary">
-                  {t('page.distanceOption', { km: value })}
-                </option>
-              ))}
-            </select>
-          </div>
-          <Link
-            // Where /map would start for this visitor anyway, the town stays
-            // out of the address: a guessed position never ends up in a link.
-            href={mapUrl(area.sameAsMap ? null : area.centre, area.label, radius)}
-            className="inline-flex h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-border-strong px-4 text-sm font-medium text-fg-primary transition-colors duration-fast hover:bg-hover-overlay-strong"
-          >
-            {th('openMap')}
-            <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
-        </div>
-
-        {whereError && (
-          <div className="rounded-xl border border-border-default bg-bg-surface px-3 py-2 shadow-md">
-            <WhereFeedback error={whereError} />
-          </div>
-        )}
+        <Link
+          // Where /map would start for this visitor anyway, the place stays
+          // out of the address: a guessed position never ends up in a link.
+          // Once the visitor has moved the map, /map opens where they left it.
+          href={
+            moved
+              ? mapUrl(moved, null, RADIUS_KM)
+              : mapUrl(start.sameAsMap ? null : start.centre, start.label, RADIUS_KM)
+          }
+          className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-border-strong bg-bg-surface px-4 text-sm font-medium text-fg-primary shadow-md transition-colors duration-fast hover:bg-bg-surface-2"
+        >
+          {th('openMap')}
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
 
         <div
           role="group"

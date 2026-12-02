@@ -148,6 +148,21 @@ export interface MapCanvasProps {
   inset?: MapInset
   /** Leave out the zoom buttons (the hero has its own controls in that corner). */
   hideControls?: boolean
+  /** A click on the map itself, not on a pin (the hero puts its card away). */
+  onBackgroundClick?: () => void
+  /**
+   * The search ring stays in the middle of the visible map while the map is
+   * moved, instead of staying on `view.centre`. `onViewCentre` then reports
+   * where that middle is each time the map comes to rest; `byVisitor` is true
+   * when the visitor moved it (a drag, a zoom), false for our own moves.
+   */
+  ringFollowsView?: boolean
+  onViewCentre?: (centre: LatLng, byVisitor: boolean) => void
+  /**
+   * With `scrollSafe`: keep the behaviour (the page scrolls, Ctrl + wheel
+   * zooms) but never show MapLibre's hint across the map.
+   */
+  quietGestures?: boolean
   className?: string
   /** Overlays drawn above the map (legend, detail card). */
   children?: React.ReactNode
@@ -347,6 +362,10 @@ export function MapCanvas({
   scrollSafe,
   inset,
   hideControls = false,
+  onBackgroundClick,
+  ringFollowsView = false,
+  onViewCentre,
+  quietGestures = false,
   className,
   children,
 }: MapCanvasProps) {
@@ -367,12 +386,25 @@ export function MapCanvas({
   const pickerRef = useRef(picker)
   const viewRef = useRef(view)
   const insetRef = useRef(inset)
+  const onBackgroundClickRef = useRef(onBackgroundClick)
+  const onViewCentreRef = useRef(onViewCentre)
+  // Where the ring is while it follows the view; null until the map first moves.
+  const ringCentreRef = useRef<LatLng | null>(null)
   useEffect(() => {
     onSelectRef.current = onSelect
     pickerRef.current = picker
     viewRef.current = view
     insetRef.current = inset
+    onBackgroundClickRef.current = onBackgroundClick
+    onViewCentreRef.current = onViewCentre
   })
+  /** The view whose ring is drawn: the given one, or the same radius around the visible middle. */
+  const ringView = (): MapView | null => {
+    const current = viewRef.current
+    return current && ringFollowsView && ringCentreRef.current
+      ? { ...current, centre: ringCentreRef.current }
+      : current
+  }
 
   /* ── Create the map once ─────────────────────────────────────────── */
   useEffect(() => {
@@ -408,7 +440,7 @@ export function MapCanvas({
 
     // The ring lives in the style, so it is re-added whenever a style loads
     // (first load and every theme switch).
-    map.on('style.load', () => syncRing(map, viewRef.current))
+    map.on('style.load', () => syncRing(map, ringView()))
 
     // On a small map the attribution starts folded behind its (i) button
     // (one click opens it) instead of covering a third of the map.
@@ -422,7 +454,30 @@ export function MapCanvas({
 
     map.on('click', (event) => {
       pickerRef.current?.onChange({ lat: event.lngLat.lat, lng: event.lngLat.lng })
+      onBackgroundClickRef.current?.()
     })
+
+    if (ringFollowsView) {
+      /** The middle of the part of the map that nothing covers. */
+      const visibleMiddle = (): LatLng => {
+        const pad = insetRef.current ?? { top: 0, right: 0, bottom: 0, left: 0 }
+        const point = map.unproject([
+          pad.left + (container.clientWidth - pad.left - pad.right) / 2,
+          pad.top + (container.clientHeight - pad.top - pad.bottom) / 2,
+        ])
+        return { lat: point.lat, lng: point.lng }
+      }
+      map.on('move', () => {
+        ringCentreRef.current = visibleMiddle()
+        if (map.isStyleLoaded()) syncRing(map, ringView())
+      })
+      map.on('moveend', (event) => {
+        const centre = visibleMiddle()
+        ringCentreRef.current = centre
+        // MapLibre sets `originalEvent` only on moves that came from the visitor.
+        onViewCentreRef.current?.(centre, 'originalEvent' in event && !!event.originalEvent)
+      })
+    }
 
     // Follow the theme picker: it swaps a class on <html>.
     applyStyle(map, light)
@@ -463,7 +518,9 @@ export function MapCanvas({
       applyView(map, current, !firstView.current, insetRef.current)
       firstView.current = false
     }
-    if (map.isStyleLoaded()) syncRing(map, current)
+    if (map.isStyleLoaded()) syncRing(map, ringView())
+    // ringView reads refs only; the effect runs when the view or the inset changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewKey, insetKey])
 
   /* ── Result pins ─────────────────────────────────────────────────── */
@@ -566,7 +623,13 @@ export function MapCanvas({
     <div className={cn('relative overflow-hidden bg-bg-surface', className)}>
       {/* Sized with width/height, not `absolute inset-0`: MapLibre's stylesheet
           sets `position: relative` on its container and would cancel that. */}
-      <div ref={containerRef} className="size-full" />
+      <div
+        ref={containerRef}
+        className={cn(
+          'size-full',
+          quietGestures && '[&_.maplibregl-cooperative-gesture-screen]:hidden!',
+        )}
+      />
 
       <div className={cn('absolute right-4 top-4 z-10 flex flex-col gap-2', hideControls && 'hidden')}>
         <div className={CONTROL_GROUP}>

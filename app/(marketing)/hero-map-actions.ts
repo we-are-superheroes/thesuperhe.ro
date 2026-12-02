@@ -9,9 +9,8 @@ import { rateLimit, rateLimitError } from '@/lib/rate-limit'
 import type { ServerActionResult } from '@/types'
 
 /**
- * Places around a town the visitor chose in the home page hero. Usable
- * signed out, so it is rate-limited per client IP; it stores nothing. The
- * town itself is looked up with geocodeAction (app/(public)/map/actions.ts).
+ * Places around the spot the visitor moved the home page map to. Usable
+ * signed out, so it is rate-limited per client IP; it stores nothing.
  */
 export async function loadHeroPlacesAction(centre: {
   lat: number

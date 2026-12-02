@@ -7,15 +7,6 @@
  */
 export const HERO_MAP_MESSAGES = [
   'marketing.heroMap',
-  'map.page.whereLabel',
-  'map.page.wherePlaceholder',
-  'map.page.whereSearch',
-  'map.page.whereSearching',
-  'map.page.whereNoMatch',
-  'map.page.whereChoose',
-  'map.page.distanceLabel',
-  'map.page.distanceOption',
-  'map.page.loadFailed',
   'map.page.legend',
   'map.page.zoomIn',
   'map.page.zoomOut',

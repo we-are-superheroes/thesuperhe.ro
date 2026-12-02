@@ -42,7 +42,7 @@ export interface HeroPlace {
 
 export interface HeroMapStart {
   centre: LatLng
-  /** The town shown in the town field. */
+  /** The name of the town the map starts on, for the "Open the map" link. */
   label: string | null
   /**
    * True when the centre is simply where /map would start for this visitor.
