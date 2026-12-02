@@ -77,7 +77,10 @@ export function FactRow({
 }) {
   return (
     <div className="grid grid-cols-[16px_1fr] items-start gap-3 border-b border-white/[0.08] py-[7px] text-[13px] leading-snug last:border-b-0">
-      <dt className="mt-px text-fg-tertiary">
+      {/* `relative` keeps the hidden label inside the row. Without it the label
+          is placed against the page itself, far down a long list, and gives a
+          page that should not scroll (the signed-in shell) a scroll bar. */}
+      <dt className="relative mt-px text-fg-tertiary">
         <Icon className="size-4" aria-hidden />
         <span className="sr-only">{label}</span>
       </dt>
