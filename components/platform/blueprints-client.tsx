@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import {
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { SelectBox } from '@/components/platform/project-form-bits'
+import { FilterMenu, QUIET_BUTTON } from '@/components/map/map-filters'
 import {
   countryFlag,
   countryLabel,
@@ -78,6 +79,7 @@ export function BlueprintsClient({
   stats: { familyCount: number; variantCount: number; launchCount: number }
 }) {
   const t = useTranslations('blueprints')
+  const tm = useTranslations('map')
   const [query, setQuery] = useState('')
   const [countrySearch, setCountrySearch] = useState('')
   const [selectedTypes, setSelectedTypes] = useState<Set<string>>(new Set())
@@ -89,6 +91,19 @@ export function BlueprintsClient({
   )
   const [sort, setSort] = useState<SortKey>('popular')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  // The filter menu that is open (wide screens). A click anywhere outside
+  // the menus closes it.
+  const [menu, setMenu] = useState<string | null>(null)
+  useEffect(() => {
+    if (!menu) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-filter-menu]')) {
+        setMenu(null)
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [menu])
   const [pickedVariant, setPickedVariant] = useState<Record<string, string>>({})
 
   // A variant passes locale filters if (no filter is set OR it's in the set).
@@ -188,29 +203,97 @@ export function BlueprintsClient({
     else if (kind === 'language') toggle(selectedLanguages, setSelectedLanguages, key)
   }
 
+  /* The filters, once: drawn as menus on wide screens and as one panel on
+     phones. */
+  const filterGroups: Array<{
+    key: string
+    label: string
+    selected: Set<string>
+    clear: () => void
+    body: React.ReactNode
+  }> = []
+  if (types.length > 0) {
+    filterGroups.push({
+      key: 'type',
+      label: t('filters.type'),
+      selected: selectedTypes,
+      clear: () => setSelectedTypes(new Set()),
+      body: (
+        <CheckList
+          items={types.map((type) => ({ id: type.id, label: type.name, count: type.count }))}
+          selected={selectedTypes}
+          onToggle={(k) => toggle(selectedTypes, setSelectedTypes, k)}
+        />
+      ),
+    })
+  }
+  if (countries.length > 0) {
+    filterGroups.push({
+      key: 'country',
+      label: t('filters.country'),
+      selected: selectedCountries,
+      clear: () => {
+        setSelectedCountries(new Set())
+        setCountrySearch('')
+      },
+      body: (
+        <>
+          <FilterSearchInput
+            value={countrySearch}
+            onChange={setCountrySearch}
+            placeholder={t('filters.searchCountriesPlaceholder')}
+          />
+          <CheckList
+            items={visibleCountries.map((c) => ({ id: c.code, label: c.label, count: c.count }))}
+            selected={selectedCountries}
+            onToggle={(k) => toggle(selectedCountries, setSelectedCountries, k)}
+          />
+        </>
+      ),
+    })
+  }
+  if (languages.length > 0) {
+    filterGroups.push({
+      key: 'language',
+      label: t('filters.language'),
+      selected: selectedLanguages,
+      clear: () => setSelectedLanguages(new Set()),
+      body: (
+        <CheckList
+          items={languages.map((l) => ({ id: l.code, label: l.label, count: l.count }))}
+          selected={selectedLanguages}
+          onToggle={(k) => toggle(selectedLanguages, setSelectedLanguages, k)}
+        />
+      ),
+    })
+  }
+
   return (
     <>
-      {/* Topbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-4 py-4 sm:gap-6 sm:px-10 sm:py-5">
-        <div className="relative order-2 w-full min-w-0 max-w-[480px] flex-1 sm:order-1 sm:w-auto">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-tertiary" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('list.searchPlaceholder')}
-            className="w-full rounded-lg border border-neutral-700 bg-bg-surface py-2.5 pl-10 pr-3.5 font-sans text-sm text-fg-primary outline-none transition-colors duration-fast placeholder:text-fg-tertiary focus:border-amber-500"
-          />
-        </div>
-        <div className="order-1 flex items-center gap-3 sm:order-2">
-          <Link
-            href="/projects/new"
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-amber-900 transition-all duration-standard hover:-translate-y-px hover:bg-amber-400 hover:shadow-glow-amber"
-          >
-            <Plus className="size-3.5" strokeWidth={2.5} />
-            <span className="hidden sm:inline">{t('list.saveYourOwn')}</span>
-            <span className="sm:hidden">{t('list.newShort')}</span>
-          </Link>
+      {/* Topbar: the line runs edge to edge; the search box and the button
+          keep to the same column as the page below. */}
+      <div className="border-b border-white/[0.08]">
+        <div className="mx-auto flex w-full max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5 lg:px-10">
+          <div className="relative order-2 w-full min-w-0 max-w-[480px] flex-1 sm:order-1 sm:w-auto">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-tertiary" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('list.searchPlaceholder')}
+              className="w-full rounded-lg border border-neutral-700 bg-bg-surface py-2.5 pl-10 pr-3.5 font-sans text-sm text-fg-primary outline-none transition-colors duration-fast placeholder:text-fg-tertiary focus:border-amber-500"
+            />
+          </div>
+          <div className="order-1 flex items-center gap-3 sm:order-2">
+            <Link
+              href="/projects/new"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-medium text-amber-900 transition-all duration-standard hover:-translate-y-px hover:bg-amber-400 hover:shadow-glow-amber"
+            >
+              <Plus className="size-3.5" strokeWidth={2.5} />
+              <span className="hidden sm:inline">{t('list.saveYourOwn')}</span>
+              <span className="sm:hidden">{t('list.newShort')}</span>
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -250,12 +333,12 @@ export function BlueprintsClient({
           {mobileFiltersOpen ? t('filters.hide') : t('filters.show')}
         </button>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
-          {/* Filters */}
+        <div className="flex flex-col gap-5">
+          {/* Filters on phones: one panel, opened by the button above. */}
           <aside
             className={cn(
-              'flex flex-col gap-6 rounded-2xl border border-white/[0.08] bg-bg-surface p-5 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto',
-              mobileFiltersOpen ? 'flex' : 'hidden lg:flex',
+              'flex-col gap-6 rounded-2xl border border-white/[0.08] bg-bg-surface p-5 lg:hidden',
+              mobileFiltersOpen ? 'flex' : 'hidden',
             )}
           >
             <div className="flex items-center justify-between">
@@ -270,50 +353,35 @@ export function BlueprintsClient({
                 </button>
               )}
             </div>
-
-            {types.length > 0 && (
-              <FilterGroup label={t('filters.type')}>
-                <CheckList
-                  items={types.map((t) => ({ id: t.id, label: t.name, count: t.count }))}
-                  selected={selectedTypes}
-                  onToggle={(k) => toggle(selectedTypes, setSelectedTypes, k)}
-                />
+            {filterGroups.map((group) => (
+              <FilterGroup key={group.key} label={group.label}>
+                {group.body}
               </FilterGroup>
-            )}
-
-            {countries.length > 0 && (
-              <FilterGroup label={t('filters.country')}>
-                <FilterSearchInput
-                  value={countrySearch}
-                  onChange={setCountrySearch}
-                  placeholder={t('filters.searchCountriesPlaceholder')}
-                />
-                <CheckList
-                  items={visibleCountries.map((c) => ({
-                    id: c.code,
-                    label: c.label,
-                    count: c.count,
-                  }))}
-                  selected={selectedCountries}
-                  onToggle={(k) => toggle(selectedCountries, setSelectedCountries, k)}
-                />
-              </FilterGroup>
-            )}
-
-            {languages.length > 0 && (
-              <FilterGroup label={t('filters.language')}>
-                <CheckList
-                  items={languages.map((l) => ({
-                    id: l.code,
-                    label: l.label,
-                    count: l.count,
-                  }))}
-                  selected={selectedLanguages}
-                  onToggle={(k) => toggle(selectedLanguages, setSelectedLanguages, k)}
-                />
-              </FilterGroup>
-            )}
+            ))}
           </aside>
+
+          {/* Filters on wide screens: one small menu per filter, in a row
+              (the same menus as on the Browse projects page). */}
+          <div className="hidden flex-wrap items-center gap-2 lg:flex">
+            {filterGroups.map((group) => (
+              <FilterMenu
+                key={group.key}
+                label={group.label}
+                count={group.selected.size}
+                open={menu === group.key}
+                onOpenChange={(open) => setMenu(open ? group.key : null)}
+                clearLabel={tm('page.filters.clear')}
+                onClear={group.clear}
+              >
+                <div className="flex flex-col gap-3">{group.body}</div>
+              </FilterMenu>
+            ))}
+            {activeChips.length > 0 && (
+              <button type="button" onClick={clearAll} className={cn(QUIET_BUTTON, 'h-9')}>
+                {t('filters.clearAll')}
+              </button>
+            )}
+          </div>
 
           {/* Results */}
           <div className="flex min-w-0 flex-col gap-5">
