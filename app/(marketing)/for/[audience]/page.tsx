@@ -6,9 +6,9 @@ import { auth } from '@clerk/nextjs/server'
 import { getTranslations } from 'next-intl/server'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import associationsPhoto from '@/public/audience/associations.jpg'
-import enterprisesPhoto from '@/public/audience/enterprises.jpg'
-import individualsPhoto from '@/public/audience/individuals.jpg'
+import associationsPhoto from '@/public/audience/associations_l.jpg'
+import enterprisesPhoto from '@/public/audience/enterprises_l.jpg'
+import individualsPhoto from '@/public/audience/individuals_l.jpg'
 import { AUDIENCES, AUDIENCE_POINTS, isAudience, type Audience } from '@/lib/audiences'
 import { PublicNavbar } from '@/components/public/navbar'
 import { SiteFooter } from '@/components/marketing/site-footer'
@@ -30,7 +30,9 @@ import {
    ================================================================ */
 
 /**
- * The title photo of each page, from Pixabay (free to use, no credit needed):
+ * The title photo of each page, from Pixabay (free to use, no credit needed),
+ * 1920 px wide. The full-size originals are kept beside them as `*_o.jpg`,
+ * out of git:
  *   individuals  — one pair of hands planting, by Lynniet17 (photo 5315602; its right
  *                  edge is cut off, where a clothing logo was)
  *   associations — a group carrying away what they cleaned up, by Peggy_Marco (2290949)
