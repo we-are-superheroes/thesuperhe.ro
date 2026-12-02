@@ -39,8 +39,7 @@
       }
     },
     "resultsLabel": "Результати",
-    "count": "{count, plural, =0 {Немає результатів} one {<strong># результат</strong>} few {<strong># результати</strong>} many {<strong># результатів</strong>} other {<strong># результату</strong>}} у межах {km} км від {place}",
-    "countNearYou": "{count, plural, =0 {Немає результатів} one {<strong># результат</strong>} few {<strong># результати</strong>} many {<strong># результатів</strong>} other {<strong># результату</strong>}} у межах {km} км від вас",
+    "count": "{count, plural, =0 {Немає результатів} one {<strong># результат</strong>} few {<strong># результати</strong>} many {<strong># результатів</strong>} other {<strong># результату</strong>}}",
     "sortLabel": "Сортувати",
     "sort": {
       "near": "Спочатку найближчі",

@@ -39,8 +39,7 @@
       }
     },
     "resultsLabel": "Ergebnisse",
-    "count": "{count, plural, =0 {Keine Ergebnisse} one {<strong># Ergebnis</strong>} other {<strong># Ergebnisse</strong>}} im Umkreis von {km} km um {place}",
-    "countNearYou": "{count, plural, =0 {Keine Ergebnisse} one {<strong># Ergebnis</strong>} other {<strong># Ergebnisse</strong>}} im Umkreis von {km} km um dich",
+    "count": "{count, plural, =0 {Keine Ergebnisse} one {<strong># Ergebnis</strong>} other {<strong># Ergebnisse</strong>}}",
     "sortLabel": "Sortieren",
     "sort": {
       "near": "Nächste zuerst",

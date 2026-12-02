@@ -39,8 +39,7 @@
       }
     },
     "resultsLabel": "Результаты",
-    "count": "{count, plural, =0 {Нет результатов} one {<strong># результат</strong>} few {<strong># результата</strong>} many {<strong># результатов</strong>} other {<strong># результата</strong>}} в пределах {km} км от города {place}",
-    "countNearYou": "{count, plural, =0 {Нет результатов} one {<strong># результат</strong>} few {<strong># результата</strong>} many {<strong># результатов</strong>} other {<strong># результата</strong>}} в пределах {km} км от вас",
+    "count": "{count, plural, =0 {Ничего не найдено} one {<strong># результат</strong>} few {<strong># результата</strong>} many {<strong># результатов</strong>} other {<strong># результата</strong>}}",
     "sortLabel": "Сортировка",
     "sort": {
       "near": "Сначала ближайшие",
