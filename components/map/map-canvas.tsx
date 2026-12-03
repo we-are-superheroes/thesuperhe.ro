@@ -280,9 +280,26 @@ function accentColour(): string {
   )
 }
 
+function ringData(view: MapView | null) {
+  return view?.radiusKm ? circlePolygon(view.centre, view.radiusKm) : EMPTY_RING
+}
+
+/**
+ * Move the ring that is already drawn. Does nothing while a style is still
+ * loading: `style.load` then draws the ring through `syncRing`.
+ *
+ * Not guarded with `map.isStyleLoaded()`: that is also false while map tiles
+ * are loading, which is the case all the way through a move to another town,
+ * and the ring was then left behind at the old one.
+ */
+function moveRing(map: MapLibre, view: MapView | null) {
+  const source = map.getSource(RING_SOURCE) as GeoJSONSource | undefined
+  if (source) void source.setData(ringData(view))
+}
+
 /** Add the ring source + layers if this style doesn't have them yet, then set its shape. */
 function syncRing(map: MapLibre, view: MapView | null) {
-  const data = view?.radiusKm ? circlePolygon(view.centre, view.radiusKm) : EMPTY_RING
+  const data = ringData(view)
   const source = map.getSource(RING_SOURCE) as GeoJSONSource | undefined
   if (source) {
     void source.setData(data)
@@ -372,6 +389,8 @@ export function MapCanvas({
   const youMarker = useRef<Marker | null>(null)
   const pickerMarker = useRef<Marker | null>(null)
   const firstView = useRef(true)
+  // The chosen place the map was last moved to show; see the selection effect.
+  const shownSelectedId = useRef<string | null>(null)
 
   // Checked once, before the first render, so a device without WebGL gets
   // the fallback text instead of a blank box.
@@ -466,11 +485,12 @@ export function MapCanvas({
       }
       map.on('move', () => {
         ringCentreRef.current = visibleMiddle()
-        if (map.isStyleLoaded()) syncRing(map, ringView())
+        moveRing(map, ringView())
       })
       map.on('moveend', (event) => {
         const centre = visibleMiddle()
         ringCentreRef.current = centre
+        moveRing(map, ringView())
         // MapLibre sets `originalEvent` only on moves that came from the visitor.
         onViewCentreRef.current?.(centre, 'originalEvent' in event && !!event.originalEvent)
       })
@@ -515,7 +535,7 @@ export function MapCanvas({
       applyView(map, current, !firstView.current, insetRef.current)
       firstView.current = false
     }
-    if (map.isStyleLoaded()) syncRing(map, ringView())
+    moveRing(map, ringView())
     // ringView reads refs only; the effect runs when the view or the inset changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewKey, insetKey])
@@ -556,10 +576,15 @@ export function MapCanvas({
       entry.element.setAttribute('data-selected', String(selected))
       entry.element.setAttribute('aria-pressed', String(selected))
     }
+    if (!selectedId) shownSelectedId.current = null
     if (!map || !selectedId) return
     const entry = pinMarkers.current.get(selectedId)
     if (!entry) return
-    // Bring a selected place into view if the visitor has panned away from it.
+    // Bring a place into view when it is chosen (from the list, say), but only
+    // then: the pins also change each time the visitor moves the map, and that
+    // must not pull the map back to the chosen place.
+    if (shownSelectedId.current === selectedId) return
+    shownSelectedId.current = selectedId
     const position = entry.marker.getLngLat()
     if (!map.getBounds().contains(position)) map.easeTo({ center: position, duration: 400 })
   }, [selectedId, pins])
