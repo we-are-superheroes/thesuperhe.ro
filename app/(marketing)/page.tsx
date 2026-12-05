@@ -217,7 +217,7 @@ async function EntryPoints({ isSignedIn }: { isSignedIn: boolean }) {
               key={entry.href}
               href={entry.href}
               className={cn(
-                'flex flex-col gap-1 py-6 lg:px-6 lg:pb-7',
+                'group flex flex-col gap-1 py-6 lg:px-6 lg:pb-7',
                 // Lines between the entries: under each one when they are
                 // stacked, beside each one when they share a row.
                 'max-lg:border-b max-lg:border-border-subtle max-lg:last:border-b-0 sm:max-lg:px-6 lg:border-l lg:border-border-subtle',
@@ -227,7 +227,7 @@ async function EntryPoints({ isSignedIn }: { isSignedIn: boolean }) {
             >
               <span
                 className={cn(
-                  'font-display text-[22px] font-medium leading-tight',
+                  'font-display text-[22px] font-medium leading-tight underline-offset-4 decoration-1 group-hover:underline group-focus-visible:underline',
                   picked && 'text-brand-accent',
                 )}
               >
