@@ -280,7 +280,7 @@ export function Sidebar({
       <div className={cn('flex items-center gap-3', rail ? 'flex-col px-0' : 'px-2')}>
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-3 font-display text-xl tracking-tight"
+          className="flex min-w-0 items-center gap-3 font-display text-xl font-bold tracking-tight"
         >
           <LeavesMark className="size-8 shrink-0" />
           {!rail && <span className="truncate">{tCommon('appName')}</span>}

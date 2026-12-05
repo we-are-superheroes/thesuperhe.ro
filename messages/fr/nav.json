@@ -79,8 +79,8 @@
         "title": "Comment ça marche",
         "desc": "Les compétences, les projets et les étapes, en trois minutes."
       },
+      "community": "Communauté",
       "discord": {
-        "title": "Communauté sur Discord",
         "short": "Discord",
         "desc": "Rencontre les personnes qui créent et rejoignent des projets."
       }

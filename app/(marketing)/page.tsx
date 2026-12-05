@@ -4,12 +4,12 @@ import { redirect } from 'next/navigation'
 import { auth } from '@clerk/nextjs/server'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages, getTranslations } from 'next-intl/server'
-import { ArrowRight, CalendarDays, Clock, MapPin, Settings2 } from 'lucide-react'
+import { ArrowRight, CalendarDays, MapPin } from 'lucide-react'
 import { db } from '@/lib/db'
 import { cn } from '@/lib/utils'
 import { AUDIENCES } from '@/lib/audiences'
 import { getHeroMapStart, type HeroMapStart } from '@/lib/hero-map'
-import { IMG_CLASS, TYPE_SQUARE_CLASS, imgKeyForType } from '@/lib/project-type-style'
+import { TYPE_SQUARE_CLASS, imgKeyForType } from '@/lib/project-type-style'
 import { stepNeedsHelp } from '@/lib/step-status'
 import { pickMessagePaths } from '@/i18n/messages'
 import { PublicNavbar } from '@/components/public/navbar'
@@ -33,7 +33,7 @@ import { CARD_SHELL, CardFooter, CardHeader, FactList, FactRow } from '@/compone
    MARKETING HOMEPAGE — "Don't act alone. Be a superhero, together."
    Built from the "Home page and navigation" design: a hero with a
    full-width map (wide screens only), four ways in, the newest
-   projects, how it works, the launch waitlist and a closing row.
+   projects, how it works and the launch waitlist.
    The projects and the map are read from the database; the header
    and the calls to action change when the visitor is signed in.
    ================================================================ */
@@ -102,14 +102,13 @@ export async function MarketingHome() {
   return (
     <>
       <PublicNavbar signedIn={isSignedIn} widthClassName="max-w-[1200px]" />
-      <main>
+      <main className="pb-20 lg:pb-[104px]">
         <Hero isSignedIn={isSignedIn} map={map} />
         <EntryPoints isSignedIn={isSignedIn} />
         <NewProjects projects={projects} />
         <HowItWorks />
         {/* Pre-launch waitlist — only meaningful for signed-out visitors. */}
         {!isSignedIn && <WaitlistSection />}
-        <FinalCTA isSignedIn={isSignedIn} />
       </main>
       <SiteFooter />
     </>
@@ -133,9 +132,7 @@ async function Hero({ isSignedIn, map }: { isSignedIn: boolean; map: HeroMapStar
 
   const hero = (
     <HeroShell map={map}>
-      <div className={cn(KICKER, 'text-fg-tertiary')}>{t('hero.badge')}</div>
-
-      <h1 className="font-display text-[clamp(2.4rem,4vw,3.25rem)] leading-[1.08] tracking-[-0.025em]">
+      <h1 className="font-display text-[clamp(2.5rem,4.1vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.02em]">
         {t.rich('hero.title', {
           br: () => <br />,
           em: (chunks) => <span className="text-brand-accent">{chunks}</span>,
@@ -147,7 +144,6 @@ async function Hero({ isSignedIn, map }: { isSignedIn: boolean; map: HeroMapStar
       <div className="mt-1 flex flex-wrap gap-3">
         <Link href="/projects" className={cn(BTN_LG, BTN_LG_PRIMARY)}>
           {t('hero.browseProjects')}
-          <ArrowRight className="size-4" aria-hidden />
         </Link>
         <Link
           href={isSignedIn ? '/projects/new' : '/sign-up'}
@@ -158,29 +154,21 @@ async function Hero({ isSignedIn, map }: { isSignedIn: boolean; map: HeroMapStar
       </div>
 
       {!isSignedIn && (
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 border-t border-border-subtle pt-5 text-sm">
-          <span className="font-semibold text-brand-accent">{t('hero.notifyChipLabel')}</span>
-          <span className="text-fg-secondary">{t('hero.notifyChipText')}</span>
+        <p className="mt-1 border-t border-border-subtle pt-[18px] text-[15px] text-fg-secondary">
+          {t('hero.launchNote')}{' '}
           <a
             href="#notify"
-            className="inline-flex items-center gap-1.5 font-semibold text-fg-primary underline-offset-4 hover:underline"
+            className="font-semibold text-brand-accent underline-offset-4 hover:underline"
           >
-            {t('hero.notifyChipAction')}
-            <ArrowRight className="size-3.5" aria-hidden />
+            {t('hero.launchLink')}
+            {/* Kept on the last word's line. */}
+            <span className="whitespace-nowrap">
+              &nbsp;
+              <ArrowRight className="inline size-3.5 align-[-2px]" aria-hidden />
+            </span>
           </a>
-        </div>
+        </p>
       )}
-
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-fg-tertiary">
-        <span className="inline-flex items-center gap-2">
-          <Clock className="size-3.5" aria-hidden />
-          {t('hero.timeNote')}
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <Settings2 className="size-3.5" aria-hidden />
-          {t('hero.skillsNote')}
-        </span>
-      </div>
     </HeroShell>
   )
 
@@ -198,54 +186,57 @@ async function EntryPoints({ isSignedIn }: { isSignedIn: boolean }) {
   const t = await getTranslations('marketing.entry')
 
   const entries = [
-    { href: '/projects', title: t('browseTitle'), desc: t('browseDesc'), cta: t('browseCta') },
+    { href: '/projects', title: t('browseTitle'), desc: t('browseDesc') },
     {
       href: '/blueprints',
       title: t('blueprintsTitle'),
       desc: t('blueprintsDesc'),
-      cta: t('blueprintsCta'),
     },
-    { href: '/map', title: t('mapTitle'), desc: t('mapDesc'), cta: t('mapCta') },
+    { href: '/map', title: t('mapTitle'), desc: t('mapDesc') },
     isSignedIn
       ? {
           href: '/dashboard',
           title: t('dashboardTitle'),
           desc: t('dashboardDesc'),
-          cta: t('dashboardCta'),
         }
       : {
           href: '/sign-up',
           title: t('getStartedTitle'),
           desc: t('getStartedDesc'),
-          cta: t('getStartedCta'),
         },
   ]
 
   return (
     <section aria-label={t('label')} className="border-b border-border-subtle">
       <div className={cn(CONTAINER, 'grid sm:grid-cols-2 lg:grid-cols-4')}>
-        {entries.map((entry, index) => (
-          <Link
-            key={entry.href}
-            href={entry.href}
-            className={cn(
-              'group flex flex-col gap-2 py-7 lg:px-7 lg:py-8',
-              // Lines between the entries: under each one when they are
-              // stacked, beside each one when they share a row.
-              'max-lg:border-b max-lg:border-border-subtle max-lg:last:border-b-0 sm:max-lg:px-6 lg:border-l lg:border-border-subtle',
-              index === 0 && 'lg:border-l-0 lg:pl-0',
-              // The last entry (sign up, or the dashboard) is picked out.
-              index === entries.length - 1 && 'bg-accent-soft max-lg:-mx-5 max-lg:px-5 sm:max-lg:mx-0',
-            )}
-          >
-            <span className="font-display text-2xl leading-tight">{entry.title}</span>
-            <span className="text-sm leading-[1.55] text-fg-secondary">{entry.desc}</span>
-            <span className={cn(ARROW_LINK, 'mt-auto pt-2')}>
-              {entry.cta}
-              <ArrowRight className="size-3.5" aria-hidden />
-            </span>
-          </Link>
-        ))}
+        {entries.map((entry, index) => {
+          // The last entry (sign up, or the dashboard) is picked out.
+          const picked = index === entries.length - 1
+          return (
+            <Link
+              key={entry.href}
+              href={entry.href}
+              className={cn(
+                'flex flex-col gap-1 py-6 lg:px-6 lg:pb-7',
+                // Lines between the entries: under each one when they are
+                // stacked, beside each one when they share a row.
+                'max-lg:border-b max-lg:border-border-subtle max-lg:last:border-b-0 sm:max-lg:px-6 lg:border-l lg:border-border-subtle',
+                index === 0 && 'lg:border-l-0 lg:pl-0',
+                picked && 'bg-bg-surface-2 max-lg:-mx-5 max-lg:px-5 sm:max-lg:mx-0',
+              )}
+            >
+              <span
+                className={cn(
+                  'font-display text-[22px] font-medium leading-tight',
+                  picked && 'text-brand-accent',
+                )}
+              >
+                {entry.title}
+              </span>
+              <span className="text-[15px] leading-normal text-fg-secondary">{entry.desc}</span>
+            </Link>
+          )
+        })}
       </div>
     </section>
   )
@@ -264,7 +255,6 @@ async function NewProjects({ projects }: { projects: ProjectSummary[] }) {
     <section className={cn(CONTAINER, 'pt-16 lg:pt-24')}>
       <div className="mb-9 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div className="flex min-w-0 flex-col gap-3">
-          <div className={cn(KICKER, 'text-brand-accent')}>{t('kicker')}</div>
           <h2 className={H2}>{t.rich('title', { em: plain })}</h2>
           <p className="max-w-[560px] text-[17px] text-fg-secondary">{t('subtitle')}</p>
         </div>
@@ -321,8 +311,9 @@ async function ProjectCard({ project }: { project: ProjectSummary }) {
         label={project.projectType ?? tb('fallback.otherType')}
         right={t('joined', { count: project.contributorCount })}
       />
-      {/* The type's colours stay behind the photo, for a cover that fails to load. */}
-      <div className={cn('relative aspect-[16/7] overflow-hidden', IMG_CLASS[imgKey])}>
+      {/* Without a photo the cover is the type's colour, as in the square above.
+          It also stays behind the photo, for a cover that fails to load. */}
+      <div className={cn('relative aspect-[16/7] overflow-hidden', TYPE_SQUARE_CLASS[imgKey])}>
         {project.coverImageUrl && (
           <Image
             src={project.coverImageUrl}
@@ -334,7 +325,7 @@ async function ProjectCard({ project }: { project: ProjectSummary }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 px-4 pb-2.5 pt-4">
-        <h3 className="font-display text-xl leading-snug">{project.title}</h3>
+        <h3 className="font-display text-[22px] font-medium leading-snug">{project.title}</h3>
         <p className="line-clamp-2 text-sm leading-normal text-fg-secondary">
           {project.description}
         </p>
@@ -375,30 +366,40 @@ async function HowItWorks() {
   const t = await getTranslations('marketing.how')
 
   const steps = [
-    { num: '01', title: t('step1Title'), desc: t('step1Desc') },
-    { num: '02', title: t('step2Title'), desc: t('step2Desc') },
-    { num: '03', title: t('step3Title'), desc: t('step3Desc') },
+    { num: '1', title: t('step1Title'), desc: t('step1Desc') },
+    { num: '2', title: t('step2Title'), desc: t('step2Desc') },
+    { num: '3', title: t('step3Title'), desc: t('step3Desc') },
   ]
 
   return (
     <section id="how" className={cn(CONTAINER, 'scroll-mt-16 pt-20 lg:pt-28')}>
-      <div className="flex max-w-[760px] flex-col gap-3">
-        <div className={cn(KICKER, 'text-brand-accent')}>{t('kicker')}</div>
-        <h2 className={H2}>{t.rich('title', { em: plain })}</h2>
-        <p className="text-[17px] leading-relaxed text-fg-secondary">{t('subtitle')}</p>
-      </div>
+      {/* Side by side on wide screens: the heading, then the steps as rows. */}
+      <div className="grid gap-x-[72px] gap-y-8 lg:grid-cols-[1fr_1.4fr]">
+        <div className="flex min-w-0 flex-col gap-3.5">
+          <h2 className={H2}>{t.rich('title', { em: plain })}</h2>
+          <p className="text-[17px] leading-relaxed text-fg-secondary">{t('subtitle')}</p>
+        </div>
 
-      <ol className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-3">
-        {steps.map((step) => (
-          <li key={step.num} className="flex flex-col gap-2.5 border-t border-border-strong pt-5">
-            <span className="font-mono text-[13px] text-fg-tertiary" aria-hidden>
-              {step.num}
-            </span>
-            <h3 className="font-display text-2xl leading-tight">{step.title}</h3>
-            <p className="text-[15px] leading-relaxed text-fg-secondary">{step.desc}</p>
-          </li>
-        ))}
-      </ol>
+        <ol className="min-w-0 border-y border-border-default">
+          {steps.map((step) => (
+            <li
+              key={step.num}
+              className="flex gap-6 border-b border-border-subtle py-[22px] last:border-b-0"
+            >
+              <span
+                className="w-8 shrink-0 font-display text-[31px] font-bold leading-[1.15] text-brand-accent"
+                aria-hidden
+              >
+                {step.num}
+              </span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <h3 className="font-display text-[22px] font-medium leading-snug">{step.title}</h3>
+                <p className="leading-[1.55] text-fg-secondary">{step.desc}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
 
       <div className={cn(KICKER, 'mt-16 text-fg-tertiary lg:mt-[72px]')}>{t('audienceKicker')}</div>
       <div className="mt-4 grid gap-6 md:grid-cols-3">
@@ -411,7 +412,7 @@ async function HowItWorks() {
               'group flex flex-col gap-2.5 p-7 transition-colors duration-fast hover:border-border-strong',
             )}
           >
-            <span className="font-display text-[26px] leading-tight">
+            <span className="font-display text-[26px] font-medium leading-tight">
               {t(`audiences.${audience}.title`)}
             </span>
             <span className="text-[15px] leading-relaxed text-fg-secondary">
@@ -438,7 +439,7 @@ async function WaitlistSection() {
       <div className="grid gap-x-16 gap-y-8 rounded-2xl border border-border-default bg-bg-surface p-6 sm:p-12 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-3">
           <div className={cn(KICKER, 'text-brand-accent')}>{t('eyebrow')}</div>
-          <h2 className="font-display text-[clamp(1.75rem,2.8vw,2.25rem)] leading-[1.2] tracking-[-0.02em]">
+          <h2 className="font-display text-[clamp(1.75rem,2.6vw,2.2rem)] font-bold leading-[1.2] tracking-[-0.015em]">
             {t.rich('title', { em: plain })}
           </h2>
           <p className="leading-relaxed text-fg-secondary">{t('subtitle')}</p>
@@ -446,42 +447,6 @@ async function WaitlistSection() {
         <div className="min-w-0">
           <WaitlistForm />
         </div>
-      </div>
-    </section>
-  )
-}
-
-/* ── Final CTA ───────────────────────────────────────────────── */
-
-async function FinalCTA({ isSignedIn }: { isSignedIn: boolean }) {
-  const t = await getTranslations('marketing.cta')
-
-  return (
-    <section
-      className={cn(
-        CONTAINER,
-        'flex flex-wrap items-center gap-x-12 gap-y-6 pb-20 pt-20 lg:pb-28 lg:pt-[104px]',
-      )}
-    >
-      <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-2.5">
-        <h2 className="font-display text-[clamp(2.25rem,4vw,3.25rem)] leading-[1.1] tracking-[-0.02em]">
-          {t.rich('title', { em: plain })}
-        </h2>
-        <p className="text-[17px] text-fg-secondary">{t('subtitle')}</p>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/projects" className={cn(BTN_LG, BTN_LG_PRIMARY)}>
-          {t('browseProjects')}
-          <ArrowRight className="size-4" aria-hidden />
-        </Link>
-        <Link href="/dashboard" className={cn(BTN_LG, BTN_LG_SECONDARY)}>
-          {t('dashboard')}
-        </Link>
-        {!isSignedIn && (
-          <Link href="/sign-in" className={cn(BTN_LG, BTN_LG_SECONDARY)}>
-            {t('signIn')}
-          </Link>
-        )}
       </div>
     </section>
   )

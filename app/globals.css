@@ -23,7 +23,7 @@
 
 @theme inline {
   /* --- Font Families --- */
-  --font-display: var(--font-dm-serif-display), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-alegreya-sans), var(--font-dm-sans), system-ui, sans-serif;
   --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), "Courier New", monospace;
 
