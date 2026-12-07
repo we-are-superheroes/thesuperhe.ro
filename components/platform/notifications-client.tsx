@@ -213,7 +213,7 @@ export function NotificationsClient({ initialItems }: { initialItems: Notificati
           <div>
             <h1 className="mb-3 font-display text-[clamp(36px,6vw,64px)] font-normal leading-none tracking-tight">
               {t.rich('ui.header.title', {
-                em: (chunks) => <em className="italic text-amber-500">{chunks}</em>,
+                em: (chunks) => <em className="not-italic text-amber-500">{chunks}</em>,
               })}
             </h1>
             <p className="max-w-[540px] text-base leading-relaxed text-fg-secondary sm:text-lg">

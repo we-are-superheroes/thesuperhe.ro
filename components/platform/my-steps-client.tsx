@@ -189,7 +189,7 @@ export function MyStepsClient({ steps: initialSteps }: { steps: MyStep[] }) {
           <div>
             <h1 className="mb-3 font-display text-[clamp(32px,7vw,52px)] font-normal leading-none tracking-tight">
               {t.rich('hero.title', {
-                em: (chunks) => <em className="italic text-amber-500">{chunks}</em>,
+                em: (chunks) => <em className="not-italic text-amber-500">{chunks}</em>,
               })}
             </h1>
             <p className="max-w-[520px] text-base leading-relaxed text-fg-secondary sm:text-lg">

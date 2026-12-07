@@ -132,7 +132,7 @@ export function OrganisationsClient({
         <header>
           <h1 className="mb-3 font-display text-[clamp(32px,4vw,48px)] font-normal leading-none tracking-tight">
             {t.rich('list.title', {
-              em: (chunks) => <em className="italic text-amber-500">{chunks}</em>,
+              em: (chunks) => <em className="not-italic text-amber-500">{chunks}</em>,
             })}
           </h1>
           <p className="max-w-[540px] text-lg leading-relaxed text-fg-secondary">

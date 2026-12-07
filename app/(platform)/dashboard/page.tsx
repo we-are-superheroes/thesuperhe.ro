@@ -182,7 +182,7 @@ export default async function DashboardPage() {
 
   // Amber emphasis islands inside translated headings.
   const em = (chunks: React.ReactNode) => (
-    <em className="italic text-amber-500">{chunks}</em>
+    <em className="not-italic text-amber-500">{chunks}</em>
   )
 
   // Determine setup checklist completion
@@ -226,7 +226,7 @@ export default async function DashboardPage() {
             <h1 className="mb-3 font-display text-[clamp(32px,7vw,52px)] font-normal leading-none tracking-tight">
               {hasProjects ? t('greeting.welcomeBack') : t('greeting.welcome')}
               <br />
-              <em className="italic text-amber-500">{firstName}.</em>
+              <em className="not-italic text-amber-500">{firstName}.</em>
             </h1>
             {hasProjects ? (
               <p className="max-w-[560px] text-base leading-relaxed text-fg-secondary sm:text-lg">

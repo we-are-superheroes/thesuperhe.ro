@@ -437,7 +437,7 @@ function ChooserPhase({ onScratch }: { onScratch: () => void }) {
       <header>
         <h1 className="mb-3 font-display text-[clamp(36px,4vw,52px)] font-normal leading-none tracking-tight">
           {t.rich('form.chooser.heading', {
-            em: (chunks) => <em className="italic text-amber-500">{chunks}</em>,
+            em: (chunks) => <em className="not-italic text-amber-500">{chunks}</em>,
           })}
         </h1>
         <p className="max-w-[600px] text-lg leading-relaxed text-fg-secondary">
@@ -741,7 +741,7 @@ function EditorPhase({
           </button>
         </span>
         <h1 className="font-display text-[clamp(28px,3vw,40px)] font-normal leading-tight tracking-tight">
-          <em className="italic text-amber-500">{titleForPreview}</em>
+          <em className="not-italic text-amber-500">{titleForPreview}</em>
         </h1>
       </header>
 

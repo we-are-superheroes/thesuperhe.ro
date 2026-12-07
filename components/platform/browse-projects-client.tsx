@@ -386,7 +386,7 @@ export function BrowseProjectsClient({
           <h1 className="mb-3 font-display text-[clamp(32px,7vw,52px)] font-normal leading-none tracking-tight">
             {t('header.titleLine1')}<br />
             {t.rich('header.titleLine2', {
-              em: (chunks) => <em className="italic text-amber-500">{chunks}</em>,
+              em: (chunks) => <em className="not-italic text-amber-500">{chunks}</em>,
             })}
           </h1>
           <p className="max-w-[560px] text-base leading-relaxed text-fg-secondary sm:text-lg">
