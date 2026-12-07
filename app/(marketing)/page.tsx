@@ -312,16 +312,8 @@ async function ProjectCard({ project }: { project: ProjectSummary }) {
         right={t('joined', { count: project.contributorCount })}
       />
       {/* Without a photo the cover is the type's colour, as in the square above.
-          It also stays behind the photo, for a cover that fails to load.
-          The colour runs one pixel past the right and bottom edges: a card
-          whose width is not a whole number of pixels otherwise shows a
-          hairline of its own background there. */}
-      <div
-        className={cn(
-          'relative aspect-[16/7] before:absolute before:-bottom-px before:-right-px before:left-0 before:top-0 before:bg-inherit',
-          TYPE_SQUARE_CLASS[imgKey],
-        )}
-      >
+          It also stays behind the photo, for a cover that fails to load. */}
+      <div className={cn('relative aspect-[16/7] overflow-hidden', TYPE_SQUARE_CLASS[imgKey])}>
         {project.coverImageUrl && (
           <Image
             src={project.coverImageUrl}
