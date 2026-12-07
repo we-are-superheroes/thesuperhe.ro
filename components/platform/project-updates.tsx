@@ -136,7 +136,7 @@ export function ProjectUpdatesPanel({
           {membersOnlyCount > 0 && (
             <>
               {' '}
-              <em className="italic text-amber-500">
+              <em className="not-italic text-amber-500">
                 {t('updates.forMembersOnly', { count: membersOnlyCount })}
               </em>
             </>

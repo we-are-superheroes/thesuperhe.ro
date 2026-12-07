@@ -1,15 +1,11 @@
 {
   "hero": {
-    "badge": "Clima e sustentabilidade, juntos",
     "title": "Não aja sozinho.<br></br>Vamos ser <em>super-heróis</em> juntos.",
     "subtitle": "Encontre projetos de clima e sustentabilidade que precisam das suas habilidades, ou traga a sua própria ideia e deixe outras pessoas ajudarem a torná-la real.",
     "browseProjects": "Explorar projetos",
     "startProject": "Começar um projeto",
-    "timeNote": "De tarefas de 1 hora a projetos longos",
-    "skillsNote": "Todas as habilidades são bem-vindas",
-    "notifyChipLabel": "Em breve",
-    "notifyChipText": "Seja o primeiro a saber quando os projetos arrancarem",
-    "notifyChipAction": "Avisem-me"
+    "launchNote": "Em breve.",
+    "launchLink": "Seja o primeiro a saber quando os projetos arrancarem"
   },
   "heroMap": {
     "label": "Mapa de projetos e lugares sustentáveis perto de si",
@@ -19,25 +15,19 @@
   "entry": {
     "label": "Comece aqui",
     "browseTitle": "Explorar projetos",
-    "browseDesc": "Filtre por habilidade, local e tempo disponível. Encontre um que sirva e entre.",
-    "browseCta": "Explorar",
+    "browseDesc": "Filtre por habilidade, local e tempo.",
     "blueprintsTitle": "Explorar modelos",
-    "blueprintsDesc": "Guias passo a passo para projetos que já funcionaram noutros sítios. Comece o seu a partir de um.",
-    "blueprintsCta": "Ver modelos",
+    "blueprintsDesc": "Guias passo a passo para começar o seu.",
     "mapTitle": "Mapa",
-    "mapDesc": "Projetos e lugares sustentáveis perto de si: lojas de produtores, cafés de reparação, mercados em segunda mão.",
-    "mapCta": "Abrir o mapa",
+    "mapDesc": "Projetos e lugares sustentáveis perto de si.",
     "getStartedTitle": "Começar",
-    "getStartedDesc": "É novo por aqui? Crie uma conta em menos de um minuto.",
-    "getStartedCta": "Registar-se",
+    "getStartedDesc": "Crie uma conta em menos de um minuto.",
     "dashboardTitle": "O seu painel",
-    "dashboardDesc": "Projetos fixados, próximas etapas e o que está acontecendo nos projetos em que você entrou.",
-    "dashboardCta": "Abrir painel"
+    "dashboardDesc": "Projetos fixados, próximas etapas e o que está acontecendo nos projetos em que você entrou."
   },
   "projects": {
-    "kicker": "Novidades na plataforma",
     "title": "Projetos novos <em>à sua procura</em>.",
-    "subtitle": "Acabados de lançar e à espera dos primeiros colaboradores. As etapas costumam levar menos de 2 horas.",
+    "subtitle": "Procuram ajuda; as etapas costumam levar menos de 2 horas.",
     "seeAll": "Ver todos os projetos",
     "card": {
       "remoteOk": "Aceita remoto",
@@ -48,7 +38,6 @@
     }
   },
   "how": {
-    "kicker": "Como funciona",
     "title": "Contribua muito <em>ou pouco</em> — conforme o seu tempo permitir.",
     "subtitle": "Seja uma pessoa, uma associação ou uma empresa, encontre projetos que precisam do seu apoio. Ou, se estiver muito motivado, crie o seu próprio projeto do zero ou a partir de um modelo, e encontre colaboradores para ajudar a torná-lo real.",
     "step1Title": "Diga-nos as suas habilidades",
@@ -148,13 +137,6 @@
         }
       }
     }
-  },
-  "cta": {
-    "title": "Pronto para <em>agir?</em>",
-    "subtitle": "Explore o que está ativo agora, ou entre para ver o seu painel.",
-    "browseProjects": "Explorar projetos",
-    "dashboard": "Ir para o painel",
-    "signIn": "Entrar"
   },
   "waitlist": {
     "eyebrow": "Lançamento em breve",

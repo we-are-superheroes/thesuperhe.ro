@@ -49,7 +49,7 @@ export async function PublicNavbar({
   const brand = (
     <Link href="/" className="flex items-center gap-2 sm:gap-2.5">
       <LeavesMark className="size-7 sm:size-[30px]" />
-      <span className="whitespace-nowrap font-display text-base tracking-tight sm:text-xl">
+      <span className="whitespace-nowrap font-display text-[17px] font-bold tracking-[-0.01em] sm:text-[21px]">
         {tCommon('appName')}
       </span>
     </Link>
@@ -100,8 +100,11 @@ export async function PublicNavbar({
               rel="noopener noreferrer"
               className={cn(MENU_ITEM, 'mt-1.5 rounded-t-none border-t border-border-subtle pt-3.5')}
             >
+              <span className="mb-0.5 block text-xs font-semibold text-fg-tertiary">
+                {t('learn.community')}
+              </span>
               <span className={MENU_TITLE}>
-                {t('learn.discord.title')}
+                {t('learn.discord.short')}
                 <ExternalLink className="size-3.5" aria-hidden />
                 <span className="sr-only">{t('newTab')}</span>
               </span>
@@ -167,6 +170,9 @@ export async function PublicNavbar({
                   <Link href="/home#how" className={SHEET_LINK}>
                     {t('learn.howItWorks.title')}
                   </Link>
+                  <span className={cn(SHEET_HEADING, 'mt-3 border-t border-border-subtle pt-4')}>
+                    {t('learn.community')}
+                  </span>
                   <a
                     href={DISCORD_URL}
                     target="_blank"

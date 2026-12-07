@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans, DM_Serif_Display, JetBrains_Mono } from 'next/font/google'
+import { Alegreya_Sans, DM_Sans, JetBrains_Mono } from 'next/font/google'
 import { ClerkProvider } from '@clerk/nextjs'
 import { dark } from '@clerk/themes'
 import { deDE, esES, frFR, itIT, ptPT, ruRU, ukUA } from '@clerk/localizations'
@@ -25,9 +25,12 @@ const dmSans = DM_Sans({
   display: 'swap',
 })
 
-const dmSerifDisplay = DM_Serif_Display({
-  variable: '--font-dm-serif-display',
-  weight: '400',
+// The heading font. Only two weights are loaded: 700 for the wordmark and
+// the main headings, 500 for smaller titles (a heading that names no weight
+// is drawn at 500, the lighter of the two).
+const alegreyaSans = Alegreya_Sans({
+  variable: '--font-alegreya-sans',
+  weight: ['500', '700'],
   subsets: ['latin'],
   display: 'swap',
 })
@@ -102,7 +105,7 @@ export default async function RootLayout({
       <html
         lang={locale}
         suppressHydrationWarning
-        className={`${dmSans.variable} ${dmSerifDisplay.variable} ${jetbrainsMono.variable} h-full antialiased`}
+        className={`${dmSans.variable} ${alegreyaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
       >
         <head>
           <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />

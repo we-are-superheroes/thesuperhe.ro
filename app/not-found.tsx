@@ -11,7 +11,7 @@ export default function NotFound() {
           404 · Not found
         </p>
         <h1 className="font-display text-[clamp(36px,5vw,52px)] font-normal leading-none tracking-tight">
-          Woops, this page doesn’t exist <em className="italic text-amber-500">yet</em>.
+          Woops, this page doesn’t exist <em className="not-italic text-amber-500">yet</em>.
         </h1>
         <p className="text-lg leading-relaxed text-fg-secondary">
           We’re probably working on it. For now, go back home and find a project that needs a superhero.

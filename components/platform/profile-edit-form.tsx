@@ -298,7 +298,7 @@ export function ProfileEditForm({
           <div>
             <h1 className="mb-3 font-display text-[clamp(32px,7vw,52px)] font-normal leading-none tracking-tight">
               {t.rich('header.title', {
-                em: (chunks) => <em className="italic text-amber-500">{chunks}</em>,
+                em: (chunks) => <em className="not-italic text-amber-500">{chunks}</em>,
               })}
             </h1>
             <p className="max-w-[540px] text-base leading-relaxed text-fg-secondary sm:text-lg">
@@ -429,7 +429,7 @@ export function ProfileEditForm({
               eyebrow={t('skills.eyebrow')}
               title={t('skills.title')}
               descNode={t.rich('skills.desc', {
-                em: (chunks) => <em className="italic text-amber-500">{chunks}</em>,
+                em: (chunks) => <em className="not-italic text-amber-500">{chunks}</em>,
               })}
             />
 

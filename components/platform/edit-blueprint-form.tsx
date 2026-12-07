@@ -200,7 +200,7 @@ export function EditBlueprintForm({
             </span>
           </span>
           <h1 className="font-display text-[clamp(28px,3vw,40px)] font-normal leading-tight tracking-tight">
-            <em className="italic text-amber-500">{titleForPreview}</em>
+            <em className="not-italic text-amber-500">{titleForPreview}</em>
           </h1>
         </header>
 

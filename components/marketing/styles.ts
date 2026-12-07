@@ -9,7 +9,8 @@ export const CONTAINER = 'mx-auto w-full max-w-[1200px] px-5 sm:px-8'
 /** The small upper-case line above a heading. Add a text colour. */
 export const KICKER = 'text-xs font-semibold uppercase tracking-[0.12em]'
 
-export const H2 = 'font-display text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.15] tracking-[-0.02em]'
+export const H2 = 
+  'font-display text-[clamp(1.95rem,3vw,2.45rem)] font-bold leading-[1.15] tracking-[-0.015em]'
 
 /** Large call-to-action buttons. Combine BTN_LG with one of the two looks. */
 export const BTN_LG =

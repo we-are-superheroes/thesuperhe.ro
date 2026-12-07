@@ -308,7 +308,7 @@ export function BlueprintsClient({
             <h1 className="font-display text-[clamp(32px,7vw,52px)] font-normal leading-none tracking-tight">
               {t.rich('list.heading', {
                 em: (chunks) => (
-                  <em className="italic text-amber-500">{chunks}</em>
+                  <em className="not-italic text-amber-500">{chunks}</em>
                 ),
               })}
             </h1>

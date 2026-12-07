@@ -1,15 +1,11 @@
 {
   "hero": {
-    "badge": "Clima e sostenibilità, insieme",
     "title": "Non agire da solo.<br></br>Diventiamo <em>supereroi</em> insieme.",
     "subtitle": "Trova progetti per il clima e la sostenibilità che cercano le tue competenze, oppure porta la tua idea e lascia che dei collaboratori ti aiutino a realizzarla.",
     "browseProjects": "Esplora i progetti",
     "startProject": "Avvia un progetto",
-    "timeNote": "Da compiti di 1 ora a progetti lunghi",
-    "skillsNote": "Tutte le competenze sono benvenute",
-    "notifyChipLabel": "In arrivo",
-    "notifyChipText": "Scopri per primo quando i progetti prendono il via",
-    "notifyChipAction": "Avvisami"
+    "launchNote": "In arrivo.",
+    "launchLink": "Scopri per primo quando i progetti prendono il via"
   },
   "heroMap": {
     "label": "Mappa dei progetti e dei luoghi sostenibili vicino a te",
@@ -19,25 +15,19 @@
   "entry": {
     "label": "Inizia da qui",
     "browseTitle": "Esplora i progetti",
-    "browseDesc": "Filtra per competenza, luogo, impegno di tempo. Trova quello che fa per te e unisciti.",
-    "browseCta": "Esplora",
+    "browseDesc": "Filtra per competenza, luogo e tempo.",
     "blueprintsTitle": "Esplora i modelli",
-    "blueprintsDesc": "Guide passo passo per progetti che hanno funzionato altrove. Avvia il tuo partendo da uno.",
-    "blueprintsCta": "Vedi i modelli",
+    "blueprintsDesc": "Guide passo passo per avviare il tuo.",
     "mapTitle": "Mappa",
-    "mapDesc": "Progetti e luoghi sostenibili vicino a te: negozi agricoli, repair café, mercatini dell'usato.",
-    "mapCta": "Apri la mappa",
+    "mapDesc": "Progetti e luoghi sostenibili vicino a te.",
     "getStartedTitle": "Inizia ora",
-    "getStartedDesc": "Sei nuovo qui? Crea un account in meno di un minuto.",
-    "getStartedCta": "Iscriviti",
+    "getStartedDesc": "Crea un account in meno di un minuto.",
     "dashboardTitle": "La tua bacheca",
-    "dashboardDesc": "Progetti fissati, prossimi passaggi e cosa succede nei progetti a cui ti sei unito.",
-    "dashboardCta": "Apri la bacheca"
+    "dashboardDesc": "Progetti fissati, prossimi passaggi e cosa succede nei progetti a cui ti sei unito."
   },
   "projects": {
-    "kicker": "Freschi di piattaforma",
     "title": "Nuovi progetti <em>in cerca di te</em>.",
-    "subtitle": "Appena partiti, e in cerca dei primi collaboratori. I passaggi richiedono di solito meno di 2 ore.",
+    "subtitle": "Cercano aiuto; i passaggi richiedono di solito meno di 2 ore.",
     "seeAll": "Vedi tutti i progetti",
     "card": {
       "remoteOk": "Anche a distanza",
@@ -48,7 +38,6 @@
     }
   },
   "how": {
-    "kicker": "Come funziona",
     "title": "Contribuisci tanto, <em>o pochissimo</em>: quanto il tuo tempo permette.",
     "subtitle": "Che tu sia una persona, un'associazione o un'azienda, trova progetti che hanno bisogno del tuo aiuto. Oppure, se hai tanta voglia di fare, crea il tuo progetto da zero o partendo da un modello, e trova collaboratori per realizzarlo.",
     "step1Title": "Dicci cosa sai fare",
@@ -148,13 +137,6 @@
         }
       }
     }
-  },
-  "cta": {
-    "title": "Pronto ad <em>agire?</em>",
-    "subtitle": "Esplora cosa è attivo in questo momento, oppure accedi per vedere la tua bacheca.",
-    "browseProjects": "Esplora i progetti",
-    "dashboard": "Vai alla bacheca",
-    "signIn": "Accedi"
   },
   "waitlist": {
     "eyebrow": "In arrivo",

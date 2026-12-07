@@ -1,15 +1,11 @@
 {
   "hero": {
-    "badge": "Klima & Nachhaltigkeit, gemeinsam",
     "title": "Handle nicht allein.<br></br>Lasst uns gemeinsam <em>Superhelden</em> sein.",
     "subtitle": "Finde Klima- und Nachhaltigkeitsprojekte, die deine Fähigkeiten brauchen — oder bring deine eigene Idee mit und lass Mitstreiter sie mit dir Wirklichkeit werden.",
     "browseProjects": "Projekte durchstöbern",
     "startProject": "Projekt starten",
-    "timeNote": "Von 1-Stunden-Aufgaben bis zu langen Projekten",
-    "skillsNote": "Alle Fähigkeiten willkommen",
-    "notifyChipLabel": "Bald verfügbar",
-    "notifyChipText": "Erfahre als Erste(r), wenn Projekte starten",
-    "notifyChipAction": "Benachrichtige mich"
+    "launchNote": "Bald verfügbar.",
+    "launchLink": "Erfahre als Erste(r), wenn Projekte starten"
   },
   "heroMap": {
     "label": "Karte mit Projekten und nachhaltigen Orten in der Nähe",
@@ -19,25 +15,19 @@
   "entry": {
     "label": "Hier starten",
     "browseTitle": "Projekte durchstöbern",
-    "browseDesc": "Filtere nach Fähigkeit, Ort und Zeitaufwand. Finde eins, das passt, und mach mit.",
-    "browseCta": "Entdecken",
+    "browseDesc": "Filtere nach Fähigkeit, Ort und Zeit.",
     "blueprintsTitle": "Blaupausen durchstöbern",
-    "blueprintsDesc": "Schritt-für-Schritt-Anleitungen für Projekte, die anderswo schon funktioniert haben. Starte dein eigenes aus einer davon.",
-    "blueprintsCta": "Blaupausen ansehen",
+    "blueprintsDesc": "Schritt-für-Schritt-Anleitungen für dein eigenes Projekt.",
     "mapTitle": "Karte",
-    "mapDesc": "Projekte und nachhaltige Orte in deiner Nähe: Hofläden, Repair-Cafés, Second-Hand-Märkte.",
-    "mapCta": "Karte öffnen",
+    "mapDesc": "Projekte und nachhaltige Orte in deiner Nähe.",
     "getStartedTitle": "Loslegen",
-    "getStartedDesc": "Neu hier? Erstelle in unter einer Minute ein Konto.",
-    "getStartedCta": "Registrieren",
+    "getStartedDesc": "Erstelle in unter einer Minute ein Konto.",
     "dashboardTitle": "Dein Dashboard",
-    "dashboardDesc": "Angepinnte Projekte, nächste Schritte und was in deinen Projekten gerade passiert.",
-    "dashboardCta": "Dashboard öffnen"
+    "dashboardDesc": "Angepinnte Projekte, nächste Schritte und was in deinen Projekten gerade passiert."
   },
   "projects": {
-    "kicker": "Frisch auf der Plattform",
     "title": "Neue Projekte, <em>die dich suchen</em>.",
-    "subtitle": "Gerade gestartet — und auf der Suche nach den ersten Mitwirkenden. Schritte dauern meist weniger als 2 Stunden.",
+    "subtitle": "Sie suchen Hilfe; Schritte dauern meist weniger als 2 Stunden.",
     "seeAll": "Alle Projekte ansehen",
     "card": {
       "remoteOk": "Remote möglich",
@@ -48,7 +38,6 @@
     }
   },
   "how": {
-    "kicker": "So funktioniert’s",
     "title": "Trag so viel bei — <em>oder so wenig</em> — wie deine Zeit erlaubt.",
     "subtitle": "Ob Einzelperson, Verein oder Unternehmen – finde Projekte, die deine Unterstützung brauchen. Oder, wenn du richtig motiviert bist, erstell dein eigenes Projekt von Grund auf oder aus einer Blaupause und finde Mitstreiter, die es mit dir Wirklichkeit werden lassen.",
     "step1Title": "Sag uns deine Fähigkeiten",
@@ -148,13 +137,6 @@
         }
       }
     }
-  },
-  "cta": {
-    "title": "Bereit zu <em>handeln?</em>",
-    "subtitle": "Schau, was gerade läuft — oder melde dich an und öffne dein Dashboard.",
-    "browseProjects": "Projekte durchstöbern",
-    "dashboard": "Zum Dashboard",
-    "signIn": "Anmelden"
   },
   "waitlist": {
     "eyebrow": "Bald geht’s los",

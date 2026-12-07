@@ -668,13 +668,13 @@ export default async function ProjectViewPage({ params }: ProjectViewParams) {
                             total: totalSteps,
                             needing: stepsByStatus.needs_help,
                             em: (chunks) => (
-                              <em className="italic text-amber-500">{chunks}</em>
+                              <em className="not-italic text-amber-500">{chunks}</em>
                             ),
                           })
                         : t.rich('stepsSection.headingProgress', {
                             total: totalSteps,
                             em: (chunks) => (
-                              <em className="italic text-amber-500">{chunks}</em>
+                              <em className="not-italic text-amber-500">{chunks}</em>
                             ),
                           })}
                     </h2>

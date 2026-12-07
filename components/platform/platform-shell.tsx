@@ -84,7 +84,7 @@ export function PlatformShell({
         >
           <Menu className="size-5" />
         </button>
-        <Link href="/dashboard" className="flex items-center gap-2 font-display text-base tracking-tight">
+        <Link href="/dashboard" className="flex items-center gap-2 font-display text-base font-bold tracking-tight">
           <LeavesMark className="size-7" />
           <span>{tCommon('appName')}</span>
         </Link>

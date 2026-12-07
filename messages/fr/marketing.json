@@ -1,15 +1,11 @@
 {
   "hero": {
-    "badge": "Climat et durabilité, ensemble",
     "title": "N’agis pas seul.<br></br>Soyons des <em>superhéros</em> ensemble.",
     "subtitle": "Trouve des projets climat et durabilité qui ont besoin de tes compétences, ou amène ta propre idée et laisse des collaborateurs t’aider à la concrétiser.",
     "browseProjects": "Explorer les projets",
     "startProject": "Lancer un projet",
-    "timeNote": "De la tâche d’une heure au projet au long cours",
-    "skillsNote": "Toutes les compétences sont bienvenues",
-    "notifyChipLabel": "Bientôt lancé",
-    "notifyChipText": "Sois le premier informé dès que les projets démarrent",
-    "notifyChipAction": "Préviens-moi"
+    "launchNote": "Bientôt lancé.",
+    "launchLink": "Sois le premier informé dès que les projets démarrent"
   },
   "heroMap": {
     "label": "Carte des projets et des lieux durables près de chez toi",
@@ -19,25 +15,19 @@
   "entry": {
     "label": "Commence ici",
     "browseTitle": "Explorer les projets",
-    "browseDesc": "Filtre par compétence, lieu, temps à prévoir. Trouve celui qui te va et lance-toi.",
-    "browseCta": "Explorer",
+    "browseDesc": "Filtre par compétence, lieu et temps.",
     "blueprintsTitle": "Explorer les modèles",
-    "blueprintsDesc": "Des guides pas à pas pour des projets qui ont marché ailleurs. Lance le tien à partir d’un modèle.",
-    "blueprintsCta": "Voir les modèles",
+    "blueprintsDesc": "Des guides pas à pas pour lancer le tien.",
     "mapTitle": "Carte",
-    "mapDesc": "Projets et lieux durables près de chez toi : magasins de producteurs, repair cafés, marchés d’occasion.",
-    "mapCta": "Ouvrir la carte",
+    "mapDesc": "Projets et lieux durables près de chez toi.",
     "getStartedTitle": "Se lancer",
-    "getStartedDesc": "Nouveau ici ? Crée un compte en moins d’une minute.",
-    "getStartedCta": "S’inscrire",
+    "getStartedDesc": "Crée un compte en moins d’une minute.",
     "dashboardTitle": "Ton tableau de bord",
-    "dashboardDesc": "Projets épinglés, prochaines étapes, et ce qui se passe sur les projets que tu as rejoints.",
-    "dashboardCta": "Ouvrir le tableau de bord"
+    "dashboardDesc": "Projets épinglés, prochaines étapes, et ce qui se passe sur les projets que tu as rejoints."
   },
   "projects": {
-    "kicker": "Tout frais sur la plateforme",
     "title": "De nouveaux projets <em>te cherchent</em>.",
-    "subtitle": "Tout juste lancés, en quête de leurs premiers contributeurs. Les étapes prennent en général moins de 2 heures.",
+    "subtitle": "Ils cherchent de l’aide ; les étapes prennent en général moins de 2 heures.",
     "seeAll": "Voir tous les projets",
     "card": {
       "remoteOk": "À distance OK",
@@ -48,7 +38,6 @@
     }
   },
   "how": {
-    "kicker": "Comment ça marche",
     "title": "Contribue autant, <em>ou aussi peu</em>, que ton temps le permet.",
     "subtitle": "Que tu sois un particulier, une association ou une entreprise, trouve des projets qui ont besoin de ton soutien. Ou, si tu es très motivé, crée le tien à partir de zéro ou d’un modèle, et trouve des collaborateurs pour l’aider à prendre vie.",
     "step1Title": "Dis-nous tes compétences",
@@ -148,13 +137,6 @@
         }
       }
     }
-  },
-  "cta": {
-    "title": "Prêt à <em>agir ?</em>",
-    "subtitle": "Explore ce qui est en cours en ce moment, ou connecte-toi pour voir ton tableau de bord.",
-    "browseProjects": "Explorer les projets",
-    "dashboard": "Aller au tableau de bord",
-    "signIn": "Se connecter"
   },
   "waitlist": {
     "eyebrow": "Bientôt disponible",

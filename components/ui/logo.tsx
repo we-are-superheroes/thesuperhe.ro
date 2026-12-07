@@ -49,7 +49,7 @@ export function Logo({
     <div className={cn('flex items-center gap-2.5', className)}>
       <LeavesMark size={dims[size]} />
       <span
-        className="font-display tracking-tight"
+        className="font-display font-bold tracking-tight"
         style={{ fontSize: fonts[size] }}
       >
         The <span className="text-amber-500">Superhero</span>

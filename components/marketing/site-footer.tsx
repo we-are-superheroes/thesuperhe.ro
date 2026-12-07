@@ -5,7 +5,7 @@ import { AUDIENCES } from '@/lib/audiences'
 import { DISCORD_URL } from '@/lib/site'
 import { LeavesMark } from '@/components/ui/logo'
 import { LocaleSwitcher } from '@/components/ui/locale-switcher'
-import { CONTAINER, KICKER } from '@/components/marketing/styles'
+import { CONTAINER } from '@/components/marketing/styles'
 
 /* ================================================================
    The footer of the marketing pages: the same links as the header,
@@ -24,7 +24,7 @@ function SwissFlag({ className, label }: { className?: string; label: string }) 
 }
 
 const COLUMN = 'flex flex-col gap-2.5 text-sm'
-const HEADING = `${KICKER} text-fg-tertiary`
+const HEADING = 'font-semibold text-fg-primary'
 const LINK = 'text-fg-secondary underline-offset-4 hover:text-fg-primary hover:underline'
 
 export async function SiteFooter() {
@@ -37,7 +37,7 @@ export async function SiteFooter() {
       <div className={`${CONTAINER} pb-7 pt-14`}>
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
           <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2.5 font-display text-xl tracking-tight">
+            <Link href="/" className="flex items-center gap-2.5 font-display text-[21px] font-bold tracking-[-0.01em]">
               <LeavesMark className="size-7" />
               {tCommon('appName')}
             </Link>

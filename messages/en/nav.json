@@ -79,8 +79,8 @@
         "title": "How it works",
         "desc": "Skills, projects and steps, in three minutes."
       },
+      "community": "Community",
       "discord": {
-        "title": "Community on Discord",
         "short": "Discord",
         "desc": "Meet the people building and joining projects."
       }
