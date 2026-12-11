@@ -30,7 +30,7 @@ import {
 import { CARD_SHELL, CardFooter, CardHeader, FactList, FactRow } from '@/components/ui/card-bits'
 
 /* ================================================================
-   MARKETING HOMEPAGE — "Don't act alone. Be a superhero, together."
+   MARKETING HOMEPAGE — "Let's be superheroes together."
    Built from the "Home page and navigation" design: a hero with a
    full-width map (wide screens only), four ways in, the newest
    projects, how it works and the launch waitlist.
@@ -132,9 +132,8 @@ async function Hero({ isSignedIn, map }: { isSignedIn: boolean; map: HeroMapStar
 
   const hero = (
     <HeroShell map={map}>
-      <h1 className="font-display text-[clamp(2.5rem,4.1vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.02em]">
+      <h1 className="font-display text-[clamp(2.5rem,4.1vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.02em]">
         {t.rich('hero.title', {
-          br: () => <br />,
           em: (chunks) => <span className="text-brand-accent">{chunks}</span>,
         })}
       </h1>
